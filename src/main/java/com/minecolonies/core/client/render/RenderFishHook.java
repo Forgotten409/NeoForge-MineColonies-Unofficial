@@ -155,7 +155,7 @@ public class RenderFishHook extends EntityRenderer<NewBobberEntity, RenderFishHo
         final float xa = (float) state.lineOriginOffset.x;
         final float ya = (float) state.lineOriginOffset.y;
         final float za = (float) state.lineOriginOffset.z;
-        final float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+        final float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
         submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
             for (int i = 0; i < 16; i++)
             {

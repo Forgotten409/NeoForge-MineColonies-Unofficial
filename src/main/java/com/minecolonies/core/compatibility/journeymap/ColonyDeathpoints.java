@@ -179,7 +179,7 @@ public class ColonyDeathpoints
                 // PORT26-JMAP: createClientWaypoint is deprecated for removal in JM 26.2 —
                 // createWaypoint(String, BlockPos, String, ResourceKey, boolean) is the 1:1 replacement
                 final Waypoint waypoint = WaypointFactory.createWaypoint(MOD_ID, pos, text.getString(), colony.getDimension(), false);
-                waypoint.setIconResourceLoctaion(Identifier.fromNamespaceAndPath(MOD_ID, "textures/icons/grave_icon.png")); // PORT26: Identifier factory (26.1.2 mappings; the setter's upstream typo is preserved in the API)
+                setIcon(waypoint, Identifier.fromNamespaceAndPath(MOD_ID, "textures/icons/grave_icon.png"));
                 waypoint.setIconTextureSize(16, 16);
                 waypoint.setColor(0x888888);
                 jmap.getApi().addWaypoint(MOD_ID, waypoint);
@@ -188,5 +188,25 @@ public class ColonyDeathpoints
         }
 
         return null;
+    }
+
+    /**
+     * PORT26.2: the icon setter was renamed between JourneyMap API versions (the old one had a typo,
+     * "setIconResourceLoctaion"). Look it up by name so both spellings work.
+     */
+    private static void setIcon(final Waypoint waypoint, final Identifier icon)
+    {
+        for (final String name : new String[] {"setIconResourceLocation", "setIconResourceLoctaion", "setIconIdentifier"})
+        {
+            try
+            {
+                waypoint.getClass().getMethod(name, Identifier.class).invoke(waypoint, icon);
+                return;
+            }
+            catch (final ReflectiveOperationException | RuntimeException ignored)
+            {
+                // try the next spelling
+            }
+        }
     }
 }

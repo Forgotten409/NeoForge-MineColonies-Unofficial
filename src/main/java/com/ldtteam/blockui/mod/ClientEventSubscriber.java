@@ -174,7 +174,7 @@ public class ClientEventSubscriber
     @SubscribeEvent
     public static void renderOverlay(final RenderGuiLayerEvent.Pre event)
     {
-        if (Minecraft.getInstance().screen instanceof BOScreen && event.getName().equals(VanillaGuiLayers.CROSSHAIR))
+        if (Minecraft.getInstance().gui.screen() instanceof BOScreen && event.getName().equals(VanillaGuiLayers.CROSSHAIR))
         {
             event.setCanceled(true);
         }

@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.neoforged.fml.loading.FMLEnvironment;
 import java.io.FileNotFoundException;
 import java.io.IOException;

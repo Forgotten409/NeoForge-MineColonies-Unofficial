@@ -625,7 +625,7 @@ public class PortAssetNoticeScreen extends Screen
     private void rebuildIfActive()
     {
         final Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null && minecraft.screen == this)
+        if (minecraft != null && minecraft.gui.screen() == this)
         {
             rebuildWidgets();
         }
@@ -867,7 +867,7 @@ public class PortAssetNoticeScreen extends Screen
     {
         if (this.minecraft != null)
         {
-            this.minecraft.setScreen(new TitleScreen());
+            this.minecraft.gui.setScreen(new TitleScreen());
         }
     }
 

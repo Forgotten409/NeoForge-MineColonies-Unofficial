@@ -1,0 +1,8 @@
+{
+  "key.minecolonies_hud.open": "Edit builder resources HUD",
+  "key.minecolonies_hud.toggle": "Show/hide builder resources HUD",
+  "key.category.minecolonies_hud.hud": "MineColonies HUD",
+  "minecolonies_hud.hint": "Drag to move, mouse wheel to resize, right click to reset, Esc to save",
+  "minecolonies_hud.title": "Builder needs",
+  "minecolonies_hud.more": "+%s more"
+}

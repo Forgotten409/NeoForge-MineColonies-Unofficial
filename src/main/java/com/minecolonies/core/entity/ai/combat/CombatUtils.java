@@ -65,7 +65,7 @@ public class CombatUtils
         }
         else if (rangedWeaponItem instanceof TridentItem)
         {
-            arrowEntity = EntityType.TRIDENT.create(shooter.level(), EntitySpawnReason.TRIGGERED); // PORT26: create(Level, EntitySpawnReason) — PROJECTILE constant does not exist in 26.1.2, TRIGGERED matches the port-wide pattern (EntityAIArcherTraining)
+            arrowEntity = net.minecraft.world.entity.EntityTypes.TRIDENT.create(shooter.level(), EntitySpawnReason.TRIGGERED); // PORT26: create(Level, EntitySpawnReason) — PROJECTILE constant does not exist in 26.1.2, TRIGGERED matches the port-wide pattern (EntityAIArcherTraining)
         }
 
         arrowEntity.setOwner(shooter);

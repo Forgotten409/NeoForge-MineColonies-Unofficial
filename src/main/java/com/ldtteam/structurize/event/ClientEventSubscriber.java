@@ -5,6 +5,7 @@ import com.ldtteam.structurize.api.IScrollableItem;
 import com.ldtteam.structurize.api.ISpecialBlockPickItem;
 import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.client.BlueprintHandler;
+import com.ldtteam.structurize.client.BlueprintRenderer;
 import com.ldtteam.structurize.client.ModKeyMappings;
 import com.ldtteam.structurize.client.gui.WindowExtendedBuildTool;
 import com.ldtteam.structurize.util.WorldRenderMacros;
@@ -40,8 +41,8 @@ public class ClientEventSubscriber
     @SubscribeEvent
     public static void renderWorldLastEvent(final RenderGuiLayerEvent.Pre event)
     {
-        if ((event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) && Minecraft.getInstance().screen instanceof BOScreen &&
-              ((BOScreen) Minecraft.getInstance().screen).getWindow() instanceof WindowExtendedBuildTool)
+        if ((event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) && Minecraft.getInstance().gui.screen() instanceof BOScreen &&
+              ((BOScreen) Minecraft.getInstance().gui.screen()).getWindow() instanceof WindowExtendedBuildTool)
         {
              event.setCanceled(true);
         }
@@ -99,7 +100,47 @@ public class ClientEventSubscriber
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void finishBuffers(final RenderLevelStageEvent.AfterOpaqueFeatures event)
     {
-        WorldRenderContext.RenderTypes.finishBuffer(event);
+        // PORT26.2 stage 1: no buffer flush needed (overlay rendering disabled).
+    }
+
+    /**
+     * PORT26.2: blueprint ghost preview — the collector is only available here (one frame
+     * after the stage events registered the previews). Getters are resolved by type so the
+     * exact accessor names of the NeoForge event do not matter.
+     */
+    @SubscribeEvent
+    public static void onSubmitCustomGeometry(final net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event)
+    {
+        try
+        {
+            com.mojang.blaze3d.vertex.PoseStack pose = null;
+            net.minecraft.client.renderer.SubmitNodeCollector collector = null;
+            for (final java.lang.reflect.Method m : event.getClass().getMethods())
+            {
+                if (m.getParameterCount() != 0)
+                {
+                    continue;
+                }
+                if (pose == null && com.mojang.blaze3d.vertex.PoseStack.class.isAssignableFrom(m.getReturnType()))
+                {
+                    pose = (com.mojang.blaze3d.vertex.PoseStack) m.invoke(event);
+                }
+                else if (collector == null && net.minecraft.client.renderer.SubmitNodeCollector.class.isAssignableFrom(m.getReturnType()))
+                {
+                    collector = (net.minecraft.client.renderer.SubmitNodeCollector) m.invoke(event);
+                }
+            }
+            if (pose != null && collector != null)
+            {
+                BlueprintRenderer.submitPending(pose, collector);
+                com.ldtteam.structurize.util.WorldRenderMacros.submitLines(pose, collector);
+                com.minecolonies.core.client.render.worldevent.ColonyBorderRenderer.submitPending(pose, collector);
+            }
+        }
+        catch (final Exception | LinkageError e)
+        {
+            com.ldtteam.structurize.api.Log.getLogger().error("Blueprint ghost submit failed", e);
+        }
     }
 
     /**
@@ -139,7 +180,7 @@ public class ClientEventSubscriber
     public static void onPreClientTickEvent(@NotNull final ClientTickEvent.Pre event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || mc.level == null) return;
+        if (mc.player == null || mc.gui.screen() != null || mc.level == null) return;
 
         if (mc.options.keyPickItem.consumeClick())
         {
@@ -197,7 +238,7 @@ public class ClientEventSubscriber
     public static void onMouseWheel(final InputEvent.MouseScrollingEvent event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        if (event.isCanceled() || mc.player == null || mc.screen != null || mc.level == null) return;
+        if (event.isCanceled() || mc.player == null || mc.gui.screen() != null || mc.level == null) return;
         if (!mc.player.isShiftKeyDown()) return;
 
         // PORT26: Inventory#getSelected() -> getSelectedItem() (rename in 26.1.2)

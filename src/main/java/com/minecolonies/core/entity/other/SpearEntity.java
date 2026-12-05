@@ -110,7 +110,7 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
         this.dealtDamage = true;
         if (targetEntity.hurtOrSimulate(damageSource, damageAmount))
         {
-            if (targetEntity.getType() == EntityType.ENDERMAN)
+            if (targetEntity.getType() == net.minecraft.world.entity.EntityTypes.ENDERMAN)
             {
                 return;
             }

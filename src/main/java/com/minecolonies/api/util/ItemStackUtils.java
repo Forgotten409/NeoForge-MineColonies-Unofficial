@@ -1046,7 +1046,7 @@ public final class ItemStackUtils
         {
             final String standardKey = Tags.getTagTranslationKey(t);
             final String localKey = "com.minecolonies.coremod.research.tags." + t.location();
-            return I18n.exists(localKey) && !I18n.exists(standardKey)
+            return com.ldtteam.port.compat.I18nCompat.exists(localKey) && !com.ldtteam.port.compat.I18nCompat.exists(standardKey)
                     ? (Component) Component.translatable(localKey)
                     : Component.translatable("com.minecolonies.coremod.research.tags.other",
                             Component.translatableWithFallback(Tags.getTagTranslationKey(t), t.location().toString()));

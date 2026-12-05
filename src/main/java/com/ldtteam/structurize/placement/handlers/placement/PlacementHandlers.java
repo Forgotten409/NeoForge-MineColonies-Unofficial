@@ -17,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -1071,13 +1071,13 @@ public final class PlacementHandlers
                 return ActionProcessingResult.SUCCESS;
             }
 
-            if (blockState.getValue(PointedDripstoneBlock.THICKNESS) != DripstoneThickness.TIP && blockState.getValue(PointedDripstoneBlock.THICKNESS) != DripstoneThickness.TIP_MERGE)
+            if (!"tip".equals(blockState.getValue(PointedDripstoneBlock.THICKNESS).getSerializedName()) && !"tip_merge".equals(blockState.getValue(PointedDripstoneBlock.THICKNESS).getSerializedName()))
             {
                 return ActionProcessingResult.PASS;
             }
 
             final Direction dir = blockState.getValue(PointedDripstoneBlock.TIP_DIRECTION).getOpposite();
-            if (blockState.getValue(PointedDripstoneBlock.THICKNESS) == DripstoneThickness.TIP_MERGE)
+            if ("tip_merge".equals(blockState.getValue(PointedDripstoneBlock.THICKNESS).getSerializedName()))
             {
                 placeDripStoneInDir(dir.getOpposite(), blueprint, pos.subtract(centerPos).offset(blueprint.getPrimaryBlockOffset()), pos, blockState, world);
                 placeDripStoneInDir(dir, blueprint, pos.subtract(centerPos).offset(blueprint.getPrimaryBlockOffset()), pos, blockState, world);

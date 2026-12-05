@@ -1,0 +1,8 @@
+{
+  "key.minecolonies_hud.open": "Régler le HUD des ressources du constructeur",
+  "key.minecolonies_hud.toggle": "Afficher/masquer le HUD des ressources du constructeur",
+  "key.category.minecolonies_hud.hud": "HUD MineColonies",
+  "minecolonies_hud.hint": "Glisser pour déplacer, molette pour la taille, clic droit pour réinitialiser, Échap pour sauvegarder",
+  "minecolonies_hud.title": "Besoins du constructeur",
+  "minecolonies_hud.more": "+%s autres"
+}

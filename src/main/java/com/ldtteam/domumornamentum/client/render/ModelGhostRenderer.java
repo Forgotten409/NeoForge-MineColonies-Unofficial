@@ -71,7 +71,7 @@ public class ModelGhostRenderer {
 
         // Offset/scale by an unnoticeable amount to prevent z-fighting
         // PORT26: Camera#getPosition() was renamed to position()
-        final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        final Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
         poseStack.translate(
                 targetedRenderPos.x - camera.x - 0.000125,
                 targetedRenderPos.y - camera.y + 0.000125,
@@ -133,15 +133,7 @@ public class ModelGhostRenderer {
             return;
         }
 
-        final BufferBuilder buffer = new BufferBuilder(BUFFER_BUILDER, renderType.mode(), renderType.format());
-        if (renderColoredGhost) {
-            renderColoredModel(model, poseStack, color, buffer);
-        } else {
-            renderTexturedModel(state, pos, level, model, poseStack, buffer);
-        }
-        final MeshData meshData = buffer.buildOrThrow();
-        renderType.draw(meshData);
-        meshData.close();
+        // PORT26.2 stage 1: ghost drawing disabled (RenderType#draw / immediate mesh upload removed).
     }
 
     /**

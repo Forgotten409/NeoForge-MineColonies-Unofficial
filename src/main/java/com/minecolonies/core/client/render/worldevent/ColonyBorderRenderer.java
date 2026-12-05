@@ -1,17 +1,16 @@
 package com.minecolonies.core.client.render.worldevent;
 
-import com.ldtteam.blockui.util.color.ColourARGB;
-import com.ldtteam.blockui.util.color.ColourQuartet;
-import com.ldtteam.blockui.util.color.ColouredVertexConsumer;
-import com.ldtteam.blockui.util.color.IColour;
 import com.ldtteam.structurize.items.ModItems;
-import com.ldtteam.structurize.util.WorldRenderMacros;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.claim.IChunkClaimData;
 import com.minecolonies.core.MineColonies;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.ChatFormatting;
 // PORT26: Screen#hasControlDown moved to Minecraft#hasControlDown.
 import net.minecraft.client.Minecraft;
@@ -95,25 +94,25 @@ public class ColonyBorderRenderer
             return;
         }
 
-        ctx.pushPoseCameraToPos(lastPlayerChunkPos.getWorldPosition());
-        draw(ctx, mapToDraw, lastNearestColonyId, playerChunkPos, lastPlayerRenderDist, ctx.poseStack.last());
-        ctx.popPose();
+        // PORT26.2: geometry is submitted one frame later (SubmitCustomGeometryEvent)
+        pending = new Pending(mapToDraw, lastNearestColonyId, playerChunkPos, lastPlayerRenderDist,
+          ctx.clientLevel.getMinY(), ctx.clientLevel.getMaxY() + 1, ctx.clientLevel, System.nanoTime());
     }
 
-    private static void draw(final WorldEventContext ctx,
-        final Map<ChunkPos, Integer> mapToDraw,
-        final int playerColonyId,
-        final ChunkPos playerChunkPos,
-        final int playerRenderDist,
-        final PoseStack.Pose pose)
+    private static void draw(final Pending p, final PoseStack.Pose pose, final VertexConsumer vc)
     {
-        final Map<Integer, IColour> colonyColours = new HashMap<>();
+        final Map<ChunkPos, Integer> mapToDraw = p.map();
+        final int playerColonyId = p.colonyId();
+        final ChunkPos playerChunkPos = p.playerChunk();
+        final int playerRenderDist = p.renderDist();
+        final net.minecraft.client.multiplayer.ClientLevel level = p.level();
+        final Map<Integer, Integer> colonyColours = new HashMap<>();
         final boolean useColonyColour = IMinecoloniesAPI.getInstance().getConfig().getClient().colonyteamborders.get();
 
         // PORT26-compat (Iris & shader packs): routes to the vanilla lines()
         // fallback (pair-adapted normals) when a shader pack is active — keeps
         // the colony border lines visible under shaders.
-        final ColouredVertexConsumer buf = new ColouredVertexConsumer(WorldRenderMacros.getLinesBuffer(ctx.bufferSource));
+        final LineBuf buf = new LineBuf(vc);
         mapToDraw.forEach((chunkPos, colonyId) -> {
             if (colonyId == 0 || chunkPos.x() <= playerChunkPos.x() - playerRenderDist || chunkPos.x() >= playerChunkPos.x() + playerRenderDist
                 || chunkPos.z() <= playerChunkPos.z() - playerRenderDist || chunkPos.z() >= playerChunkPos.z() + playerRenderDist)
@@ -127,27 +126,27 @@ public class ColonyBorderRenderer
             final float maxX = chunkPos.getMaxBlockX() - playerChunkPos.getMinBlockX() + 1.0f;
             final float minZ = chunkPos.getMinBlockZ() - playerChunkPos.getMinBlockZ();
             final float maxZ = chunkPos.getMaxBlockZ() - playerChunkPos.getMinBlockZ() + 1.0f;
-            final int minY = ctx.clientLevel.getMinY();
-            final int maxY = ctx.clientLevel.getMaxY() + 1;
+            final int minY = p.minY();
+            final int maxY = p.maxY();
             final int testedColonyId = colonyId;
 
             if (useColonyColour)
             {
                 buf.defaultColor = colonyColours.computeIfAbsent(colonyId, id ->
                 {
-                    final IColonyView colony = IMinecoloniesAPI.getInstance().getColonyManager().getColonyView(id, ctx.clientLevel.dimension());
+                    final IColonyView colony = IMinecoloniesAPI.getInstance().getColonyManager().getColonyView(id, level.dimension());
                     final ChatFormatting team = colony != null ? colony.getTeamColonyColor()
                             : id == playerColonyId ? ChatFormatting.WHITE : ChatFormatting.RED;
-                    return new ColourARGB(team.getColor() | 0xff000000).asQuartet();
+                    return com.ldtteam.port.compat.ColorCompat.value(team) | 0xff000000;
                 });
             }
             else if (colonyId == playerColonyId)
             {
-                buf.defaultColor = new ColourQuartet(255, 255, 255, 255);
+                buf.defaultColor = 0xFFFFFFFF;
             }
             else
             {
-                buf.defaultColor = new ColourQuartet(255, 70, 70, 255);
+                buf.defaultColor = 0xFFFF4646;
             }
 
             // PORT26: ChunkPos is a final record — the old mutable-key lookups are plain
@@ -279,6 +278,87 @@ public class ColonyBorderRenderer
         });
     }
 
+    private record Pending(Map<ChunkPos, Integer> map, int colonyId, ChunkPos playerChunk, int renderDist, int minY, int maxY,
+                           net.minecraft.client.multiplayer.ClientLevel level, long stamp) {}
+
+    private static volatile Pending pending = null;
+
+    /**
+     * Collects line vertices pairwise (every second vertex closes a segment).
+     */
+    private static final class LineBuf
+    {
+        private static final float LINE_WIDTH = 2.5f;
+        private final VertexConsumer vc;
+        public int defaultColor = 0xFFFFFFFF;
+        private boolean open;
+        private float lx, ly, lz;
+        private PoseStack.Pose lastPose;
+
+        private LineBuf(final VertexConsumer vc)
+        {
+            this.vc = vc;
+        }
+
+        LineBuf addVertex(final PoseStack.Pose pose, final float x, final float y, final float z)
+        {
+            if (!open)
+            {
+                lx = x;
+                ly = y;
+                lz = z;
+                open = true;
+                lastPose = pose;
+                return this;
+            }
+            open = false;
+            float nx = x - lx;
+            float ny = y - ly;
+            float nz = z - lz;
+            final float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            if (len > 0)
+            {
+                nx /= len;
+                ny /= len;
+                nz /= len;
+            }
+            vc.addVertex(pose, lx, ly, lz).setColor(defaultColor).setNormal(pose, nx, ny, nz).setLineWidth(LINE_WIDTH);
+            vc.addVertex(pose, x, y, z).setColor(defaultColor).setNormal(pose, nx, ny, nz).setLineWidth(LINE_WIDTH);
+            return this;
+        }
+
+        void setDefaultColor() {}
+    }
+
+    /**
+     * Called from the SubmitCustomGeometryEvent handler.
+     */
+    public static void submitPending(final PoseStack poseStack, final SubmitNodeCollector collector)
+    {
+        final Pending p = pending;
+        if (p == null)
+        {
+            return;
+        }
+        if (System.nanoTime() - p.stamp() > 250_000_000L)
+        {
+            pending = null;
+            return;
+        }
+        final Vec3 cam = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.pos;
+        final var origin = p.playerChunk().getWorldPosition();
+        poseStack.pushPose();
+        poseStack.translate(origin.getX() - cam.x, origin.getY() - cam.y, origin.getZ() - cam.z);
+        try
+        {
+            collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, vc) -> draw(p, pose, vc));
+        }
+        finally
+        {
+            poseStack.popPose();
+        }
+    }
+
     /**
      * Cleanup on logout.
      */
@@ -288,5 +368,6 @@ public class ColonyBorderRenderer
         chunkticketsMap = null;
         lastColony = null;
         lastPlayerChunkPos = null;
+        pending = null;
     }
 }

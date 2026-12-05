@@ -45,22 +45,22 @@ public class EntityAIWorkShepherd extends AbstractEntityAIHerder<JobShepherd, Bu
     private static Map<DyeColor, Item> makeItemByDyeMap()
     {
         final Map<DyeColor, Item> map = new EnumMap<>(DyeColor.class);
-        map.put(DyeColor.WHITE, Items.WHITE_WOOL);
-        map.put(DyeColor.ORANGE, Items.ORANGE_WOOL);
-        map.put(DyeColor.MAGENTA, Items.MAGENTA_WOOL);
-        map.put(DyeColor.LIGHT_BLUE, Items.LIGHT_BLUE_WOOL);
-        map.put(DyeColor.YELLOW, Items.YELLOW_WOOL);
-        map.put(DyeColor.LIME, Items.LIME_WOOL);
-        map.put(DyeColor.PINK, Items.PINK_WOOL);
-        map.put(DyeColor.GRAY, Items.GRAY_WOOL);
-        map.put(DyeColor.LIGHT_GRAY, Items.LIGHT_GRAY_WOOL);
-        map.put(DyeColor.CYAN, Items.CYAN_WOOL);
-        map.put(DyeColor.PURPLE, Items.PURPLE_WOOL);
-        map.put(DyeColor.BLUE, Items.BLUE_WOOL);
-        map.put(DyeColor.BROWN, Items.BROWN_WOOL);
-        map.put(DyeColor.GREEN, Items.GREEN_WOOL);
-        map.put(DyeColor.RED, Items.RED_WOOL);
-        map.put(DyeColor.BLACK, Items.BLACK_WOOL);
+        map.put(DyeColor.WHITE, Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+        map.put(DyeColor.ORANGE, Items.WOOL.pick(net.minecraft.world.item.DyeColor.ORANGE));
+        map.put(DyeColor.MAGENTA, Items.WOOL.pick(net.minecraft.world.item.DyeColor.MAGENTA));
+        map.put(DyeColor.LIGHT_BLUE, Items.WOOL.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE));
+        map.put(DyeColor.YELLOW, Items.WOOL.pick(net.minecraft.world.item.DyeColor.YELLOW));
+        map.put(DyeColor.LIME, Items.WOOL.pick(net.minecraft.world.item.DyeColor.LIME));
+        map.put(DyeColor.PINK, Items.WOOL.pick(net.minecraft.world.item.DyeColor.PINK));
+        map.put(DyeColor.GRAY, Items.WOOL.pick(net.minecraft.world.item.DyeColor.GRAY));
+        map.put(DyeColor.LIGHT_GRAY, Items.WOOL.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY));
+        map.put(DyeColor.CYAN, Items.WOOL.pick(net.minecraft.world.item.DyeColor.CYAN));
+        map.put(DyeColor.PURPLE, Items.WOOL.pick(net.minecraft.world.item.DyeColor.PURPLE));
+        map.put(DyeColor.BLUE, Items.WOOL.pick(net.minecraft.world.item.DyeColor.BLUE));
+        map.put(DyeColor.BROWN, Items.WOOL.pick(net.minecraft.world.item.DyeColor.BROWN));
+        map.put(DyeColor.GREEN, Items.WOOL.pick(net.minecraft.world.item.DyeColor.GREEN));
+        map.put(DyeColor.RED, Items.WOOL.pick(net.minecraft.world.item.DyeColor.RED));
+        map.put(DyeColor.BLACK, Items.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK));
         return map;
     }
 

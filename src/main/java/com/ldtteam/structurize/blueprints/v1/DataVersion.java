@@ -17,9 +17,12 @@ public enum DataVersion
      * SharedConstants, so without these entries 26.1.2 would silently resolve to v1_21_1
      * (the nearest lower entry) and new blueprints would be tagged with dataVersion 3955.
      */
-    UPCOMING(4790 + 1, null, null),
+    UPCOMING(4903 + 1, null, null),
 
-    v26_1_2(4790, "26.1.2", UPCOMING),
+    // PORT26.2: 26.2 = world_version 4903 (read from the game jar's version.json)
+    v26_2(4903, "26.2", UPCOMING),
+
+    v26_1_2(4790, "26.1.2", v26_2),
     v26_1_1(4788, "26.1.1", v26_1_2),
     v26_1(4786, "26.1", v26_1_1),
     v1_21_1(3955, "1.21.1", v26_1),

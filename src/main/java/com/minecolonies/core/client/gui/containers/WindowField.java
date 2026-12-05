@@ -114,7 +114,7 @@ public class WindowField extends AbstractWindowSkeleton
         final String biomeLangKey = "biome." + biomeID.getNamespace() + "." + biomeID.getPath();
         this.findPaneOfTypeByID("biome", Text.class)
             .setText(Component.translatable("com.minecolonies.core.biome")
-                .append(I18n.exists(biomeLangKey) ? Component.translatable(biomeLangKey) : Component.literal(biomeID.getPath())));
+                .append(com.ldtteam.port.compat.I18nCompat.exists(biomeLangKey) ? Component.translatable(biomeLangKey) : Component.literal(biomeID.getPath())));
 
         MutableComponent biomecategory = Component.literal("");
         for (final TagKey<Biome> preferredBiome : cropBiomeTags)

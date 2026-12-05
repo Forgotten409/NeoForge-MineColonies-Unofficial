@@ -6,7 +6,7 @@ import com.ldtteam.blockui.util.resloc.OutOfJarResourceLocation;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.GpuFormat;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TickableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -108,7 +108,7 @@ public class SpriteTexture extends ReloadableTexture implements TickableTexture
         sheet = contents.image();
 
         final GpuDevice device = RenderSystem.getDevice();
-        texture = device.createTexture(resourceId()::toString, 5, TextureFormat.RGBA8, frameWidth, frameHeight, 1, 1);
+        texture = device.createTexture(resourceId()::toString, 5, GpuFormat.RGBA8_UNORM, frameWidth, frameHeight, 1, 1);
         textureView = device.createTextureView(texture);
         uploadCurrentFrame();
     }
@@ -153,8 +153,24 @@ public class SpriteTexture extends ReloadableTexture implements TickableTexture
         final FrameInfo frame = frames.get(currentFrame);
         final int sourceX = (frame.index() % frameRowSize) * frameWidth;
         final int sourceY = (frame.index() / frameRowSize) * frameHeight;
-        RenderSystem.getDevice().createCommandEncoder()
-            .writeToTexture(texture, sheet, 0, 0, 0, 0, frameWidth, frameHeight, sourceX, sourceY);
+        // PORT26.2: the 10-arg writeToTexture(…, w, h, srcX, srcY) is gone — copy the frame
+        // into a frame-sized image and upload that with the plain 2-arg overload.
+        final NativeImage frameImage = new NativeImage(frameWidth, frameHeight, false);
+        try
+        {
+            for (int y = 0; y < frameHeight; y++)
+            {
+                for (int x = 0; x < frameWidth; x++)
+                {
+                    frameImage.setPixel(x, y, sheet.getPixel(sourceX + x, sourceY + y));
+                }
+            }
+            RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, frameImage);
+        }
+        finally
+        {
+            frameImage.close();
+        }
     }
 
     /**

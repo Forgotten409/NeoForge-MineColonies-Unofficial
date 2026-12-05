@@ -13,7 +13,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -107,6 +107,12 @@ public class JigsawPlacementHandler implements IPlacementHandler
         if (!placementContext.fancyPlacement())
         {
             return ImmutableList.of(new ItemStack(Blocks.JIGSAW));
+        }
+
+        // PORT26.2: a jigsaw whose block-entity data was lost during blueprint conversion has nothing to place
+        if (tileEntityData == null)
+        {
+            return Collections.emptyList();
         }
 
         final String stateString = tileEntityData.getStringOr("final_state", "");

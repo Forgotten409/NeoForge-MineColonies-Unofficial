@@ -55,5 +55,11 @@ public final class MineColonies {
         // 1.21.1 assets/data/blueprints into <gamedir>/port-assets/ and injects them as an
         // always-enabled resource pack + data pack. See com.ldtteam.minecolonies.portassets.
         com.ldtteam.minecolonies.portassets.PortAssets.init(modEventBus);
+
+        // Builder resources HUD (client only): on-screen list of what a linked resource scroll's builder needs.
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
+        {
+            com.minecolonies.core.client.hud.BuilderResourceHud.init(modEventBus);
+        }
     }
 }

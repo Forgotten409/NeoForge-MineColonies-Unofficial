@@ -27,7 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
@@ -251,7 +251,7 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
             {
                 final ButtonImage buttonImage = rowPane.findPaneOfTypeByID("type", ButtonImage.class);
                 buttonImage.setText(categories.get(index).getA());
-                buttonImage.setTextColor(ChatFormatting.BLACK.getColor());
+                buttonImage.setTextColor(com.ldtteam.port.compat.ColorCompat.value(ChatFormatting.BLACK));
                 buttonImage.setHandler(button -> categories.get(index).getB().run());
             }
         });

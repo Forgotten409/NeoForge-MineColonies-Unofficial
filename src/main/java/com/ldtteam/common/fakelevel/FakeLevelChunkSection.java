@@ -38,7 +38,7 @@ public class FakeLevelChunkSection extends LevelChunkSection
 
     private BlockPos formGlobalPos(int x, int y, int z)
     {
-        return new BlockPos(x + fakeChunk.getPos().x() * SECTION_WIDTH, y + yIdx * SECTION_HEIGHT, z  + fakeChunk.getPos().z() * SECTION_WIDTH);
+        return new BlockPos(x + fakeChunk.getPos().x() * net.minecraft.core.SectionPos.SECTION_SIZE, y + yIdx * net.minecraft.core.SectionPos.SECTION_SIZE, z  + fakeChunk.getPos().z() * net.minecraft.core.SectionPos.SECTION_SIZE);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class FakeLevelChunkSection extends LevelChunkSection
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z)
     {
-        return fakeChunk.getNoiseBiome(fakeChunk.getPos().x(), yIdx * SECTION_HEIGHT, fakeChunk.getPos().z());
+        return fakeChunk.getNoiseBiome(fakeChunk.getPos().x(), yIdx * net.minecraft.core.SectionPos.SECTION_SIZE, fakeChunk.getPos().z());
     }
 
     @Override

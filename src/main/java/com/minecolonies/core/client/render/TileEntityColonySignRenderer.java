@@ -328,7 +328,15 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
         context.pushPoseCameraToPos(pos);
         context.renderLineBoxWithShadow(BlockPos.ZERO, 0xffffffff, WorldEventContext.DEFAULT_LINE_WIDTH * 2);
         context.popPose();
-        renderDebugText(pos, text, context.poseStack, true, 3, 2.5f, context.bufferSource, context.cameraPosition, context.cameraOrientation);
+        // PORT26.2: floating labels above the sign position, one line per group of 3 entries
+        final int merge = 3;
+        final net.minecraft.world.phys.Vec3 base = net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 1.0, 0);
+        final int lines = (text.size() + merge - 1) / merge;
+        for (int l = 0; l < lines; l++)
+        {
+            final String line = String.join(" ", text.subList(l * merge, Math.min(text.size(), (l + 1) * merge)));
+            context.renderWorldText(base.add(0, (lines - 1 - l) * 0.3, 0), line, 0xFFFFFFFF, 0.035f);
+        }
     }
 
     public static void renderDebugText(final BlockPos renderPos,
@@ -337,55 +345,12 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
         final boolean forceWhite,
         final int mergeEveryXListElements,
         final float scale,
-        final net.minecraft.client.renderer.MultiBufferSource buffer, final Vec3 cameraPosition, final org.joml.Quaternionf cameraOrientation)
+        final Object buffer, final Vec3 cameraPosition, final org.joml.Quaternionf cameraOrientation)
     {
+        // PORT26.2 stage 1: floating debug text disabled (Font#drawInBatch / MultiBufferSource removed).
         if (mergeEveryXListElements < 1)
         {
             throw new IllegalArgumentException("mergeEveryXListElements is less than 1");
-        }
-
-        final int cap = text.size();
-        if (cap > 0)
-        {
-            final Font fontrenderer = Minecraft.getInstance().font;
-
-            matrixStack.pushPose();
-            matrixStack.translate(renderPos.getX() + 0.5d - cameraPosition.x(), renderPos.getY() + 0.6d - cameraPosition.y(), renderPos.getZ() + 0.5d - cameraPosition.z());
-            // PORT26: EntityRenderDispatcher#cameraOrientation is gone — the camera rotation
-            // comes from the camera render state (carried by the world event context).
-            matrixStack.mulPose(cameraOrientation);
-            matrixStack.scale(0.014f, -0.014f, 0.014f);
-
-            final float backgroundTextOpacity = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
-            final int alphaMask = (int) (backgroundTextOpacity * 255.0F) << 24;
-
-            final org.joml.Matrix4f rawPosMatrix = matrixStack.last().pose();
-            rawPosMatrix.scale(scale, scale, scale);
-
-            for (int i = 0; i < cap; i += mergeEveryXListElements)
-            {
-                final MutableComponent renderText = Component.literal(
-                    mergeEveryXListElements == 1 ? text.get(i) : text.subList(i, Math.min(i + mergeEveryXListElements, cap)).toString());
-                final float textCenterShift = (float) (-fontrenderer.width(renderText) / 2);
-
-                fontrenderer.drawInBatch(renderText,
-                    textCenterShift,
-                    0,
-                    forceWhite ? 0xffffffff : 0x20ffffff,
-                    false,
-                    rawPosMatrix,
-                    buffer,
-                    Font.DisplayMode.SEE_THROUGH,
-                    alphaMask,
-                    0x00f000f0);
-                if (!forceWhite)
-                {
-                    fontrenderer.drawInBatch(renderText, textCenterShift, 0, 0xffffffff, false, rawPosMatrix, buffer, Font.DisplayMode.NORMAL, 0, 0x00f000f0);
-                }
-                matrixStack.translate(0.0d, fontrenderer.lineHeight + 1, 0.0d);
-            }
-
-            matrixStack.popPose();
         }
     }
 }

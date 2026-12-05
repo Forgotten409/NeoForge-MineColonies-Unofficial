@@ -138,7 +138,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
     protected void updateRenderMetaData()
     {
         worker.setRenderMetadata(
-          (InventoryUtils.hasItemInItemHandler(worker.getItemHandlerCitizen(), stack -> stack.is(ItemTags.FLOWERS)) ? RENDER_META_FLOWERS : "")
+          (InventoryUtils.hasItemInItemHandler(worker.getItemHandlerCitizen(), stack -> stack.is(com.ldtteam.port.compat.TagsCompat.ITEM_FLOWERS)) ? RENDER_META_FLOWERS : "")
             + (getState() == IDLE ? "" : RENDER_META_WORKING));
     }
 
@@ -404,7 +404,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
         List<ItemStack> drops = Block.getDrops(state, world, pos, null, worker, worker.getMainHandItem());
         for (ItemStack drop : drops) 
         {
-            if (drop.is(ItemTags.FLOWERS)) 
+            if (drop.is(com.ldtteam.port.compat.TagsCompat.ITEM_FLOWERS)) 
             { 
                 flowerDrops.add(drop.getItem().getDescriptionId());
             }
