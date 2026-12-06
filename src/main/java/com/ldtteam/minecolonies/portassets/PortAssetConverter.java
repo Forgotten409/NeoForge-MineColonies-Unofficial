@@ -311,6 +311,18 @@ final class PortAssetConverter
                 Files.createDirectories(target.getParent());
                 Files.copy(old, target, StandardCopyOption.REPLACE_EXISTING);
                 equipmentTextures++;
+
+                // PORT26.2 FIX (child shows a solid red cube on the head): babies render the
+                // "humanoid_baby" layer of the equipment asset (santa hat, pirate...). The equipment
+                // JSONs declare that layer, so the same bytes must exist under humanoid_baby/ —
+                // otherwise the missing texture is drawn, tinted with the dye colour, as a solid cube.
+                if (entry.getValue().contains("/humanoid/"))
+                {
+                    final Path babyTarget = assetsDir.resolve(
+                      entry.getValue().replace("/humanoid/", "/humanoid_baby/").replace('/', storeDir.getFileSystem().getSeparator().charAt(0)));
+                    Files.createDirectories(babyTarget.getParent());
+                    Files.copy(old, babyTarget, StandardCopyOption.REPLACE_EXISTING);
+                }
             }
             catch (final IOException e)
             {
