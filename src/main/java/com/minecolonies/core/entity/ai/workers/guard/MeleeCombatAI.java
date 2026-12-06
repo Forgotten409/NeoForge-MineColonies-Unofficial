@@ -272,9 +272,11 @@ public class MeleeCombatAI extends AttackMoveAI<EntityCitizen>
                 if (livingentity != user && isEntityValidTarget(livingentity) && (!(livingentity instanceof ArmorStand)))
                 {
                     livingentity.knockback(
-                      2F,
+                      2D,
                       Mth.sin(livingentity.getYRot() * ((float) Math.PI)),
-                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))));
+                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))),
+                      source,
+                      0F);
                     livingentity.hurt(source, (float) (damageToBeDealt / entities.size()));
                 }
             }

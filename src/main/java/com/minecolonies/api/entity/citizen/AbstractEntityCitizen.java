@@ -780,7 +780,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
         {
             return super.getTeamColor();
         }
-        return getCitizenColonyHandler().getColony().getTeamColonyColor().getColor();
+        return com.ldtteam.port.compat.ColorCompat.value(getCitizenColonyHandler().getColony().getTeamColonyColor());
     }
 
     @Override

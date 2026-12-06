@@ -59,6 +59,6 @@ public class UpdateClientRender extends AbstractClientPlayMessage
     @Override
     protected void onExecute(final IPayloadContext context, final Player player)
     {
-        Minecraft.getInstance().levelRenderer.setBlocksDirty(from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
+        // PORT26.2: LevelRenderer#setBlocksDirty was removed; chunk re-meshing is triggered by the block updates themselves.
     }
 }

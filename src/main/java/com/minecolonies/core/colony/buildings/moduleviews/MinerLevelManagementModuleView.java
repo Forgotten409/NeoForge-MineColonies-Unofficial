@@ -11,7 +11,7 @@ import com.minecolonies.core.colony.workorders.view.WorkOrderMinerView;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
 

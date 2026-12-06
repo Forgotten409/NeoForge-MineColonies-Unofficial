@@ -13,7 +13,7 @@ import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectRBTreeMap;
 import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
-import journeymap.api.v2.client.display.Context;
+import journeymap.api.v2.common.Context; // PORT26.2: Context moved from client.display to common
 import journeymap.api.v2.client.display.DisplayType;
 import journeymap.api.v2.client.display.PolygonOverlay;
 import journeymap.api.v2.client.model.MapPolygonWithHoles;
@@ -375,7 +375,7 @@ public class ColonyBorderMapping
                 final boolean permitted = colony.getPermissions().hasPermission(Minecraft.getInstance().player, Action.MAP_BORDER);
 
                 //noinspection ConstantConditions
-                changed |= updateInfo(colony.getName(), colony.getTeamColonyColor().getColor(), permitted, showColonyName, mainBorderIsHidden);
+                changed |= updateInfo(colony.getName(), com.ldtteam.port.compat.ColorCompat.value(colony.getTeamColonyColor()), permitted, showColonyName, mainBorderIsHidden);
             }
             return changed;
         }
@@ -397,7 +397,7 @@ public class ColonyBorderMapping
             this.loadedStroke.setStrokeColor(loadedColour);
             this.text.setColor(colour);
             //noinspection ConstantConditions
-            this.text.setBackgroundColor(colour == ChatFormatting.BLACK.getColor() ? 0xDDDDDD : 0x000022);
+            this.text.setBackgroundColor(colour == com.ldtteam.port.compat.ColorCompat.value(ChatFormatting.BLACK) ? 0xDDDDDD : 0x000022);
 
             this.colonyName = colonyName;
             this.permitted = permitted;

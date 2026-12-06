@@ -24,6 +24,16 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState>
 
     public static boolean isItApril1st = false;
 
+    /**
+     * PORT26 FIX (child head block): some models (the child models) hide the hat overlay in their
+     * constructor because their texture has no valid data in that region. setupAnim used to force
+     * {@code hat.visible = true} every frame, which showed that oversized cube on the head.
+     * The visibility chosen by the model constructor is captured on the first setupAnim call
+     * (all constructors are finished by then) and restored instead of forcing true.
+     */
+    private boolean defaultsCaptured   = false;
+    private boolean defaultHatVisible  = true;
+
     public CitizenModel(final ModelPart part)
     {
         super(part, RenderTypes::entityCutout);
@@ -33,6 +43,12 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState>
     public void setupAnim(@NotNull final CitizenRenderState state)
     {
         super.setupAnim(state);
+
+        if (!defaultsCaptured)
+        {
+            defaultHatVisible = hat.visible;
+            defaultsCaptured = true;
+        }
 
         if (body.xRot == 0)
         {
@@ -52,7 +68,7 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState>
         else
         {
             head.visible = true;
-            hat.visible = true;
+            hat.visible = defaultHatVisible;
         }
 
         if (isItApril1st)

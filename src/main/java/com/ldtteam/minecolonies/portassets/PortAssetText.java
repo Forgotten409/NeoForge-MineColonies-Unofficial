@@ -175,7 +175,7 @@ public final class PortAssetText
         {
             try
             {
-                if (net.minecraft.client.resources.language.I18n.exists(key))
+                if (com.ldtteam.port.compat.I18nCompat.exists(key))
                 {
                     return net.minecraft.client.resources.language.I18n.get(key);
                 }

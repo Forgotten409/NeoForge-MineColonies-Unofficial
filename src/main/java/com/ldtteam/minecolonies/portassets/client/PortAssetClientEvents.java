@@ -57,7 +57,7 @@ public class PortAssetClientEvents
             return;
         }
         final Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || !(minecraft.screen instanceof TitleScreen))
+        if (minecraft == null || !(minecraft.gui.screen() instanceof TitleScreen))
         {
             return;
         }
@@ -77,6 +77,6 @@ public class PortAssetClientEvents
 
         MineColonies.LOGGER.info("port-assets: {} namespace(s) missing ({}); offering first-run provisioning",
             missing.size(), missing.stream().map(AssetNamespace::modId).toList());
-        minecraft.setScreen(new PortAssetNoticeScreen(missing));
+        minecraft.gui.setScreen(new PortAssetNoticeScreen(missing));
     }
 }

@@ -714,7 +714,7 @@ public class CompatibilityManager implements ICompatibilityManager
      */
     private void discoverBeekeeperFlowers(final ItemStack item, final Set<ItemStorage> tempFlowers)
     {
-        if (item.is(ItemTags.FLOWERS))
+        if (item.is(com.ldtteam.port.compat.TagsCompat.ITEM_FLOWERS))
         {
             tempFlowers.add(new ItemStorage(item));
         }

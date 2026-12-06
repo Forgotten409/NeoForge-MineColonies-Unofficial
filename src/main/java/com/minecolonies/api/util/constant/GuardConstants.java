@@ -1,6 +1,6 @@
 package com.minecolonies.api.util.constant;
 
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 
 /**
  * Constants used by the Guard AIs.

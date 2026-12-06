@@ -138,7 +138,7 @@ public abstract class AbstractAdvancedPathNavigate extends GroundPathNavigation
     protected abstract PathResult<? extends IPathJob> walkToRandomPos(
       final int range,
       final double speed,
-      final net.minecraft.util.Tuple<BlockPos, BlockPos> corners);
+      final com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> corners);
 
     /**
      * Used to path towards a random pos within some restrictions
@@ -151,7 +151,7 @@ public abstract class AbstractAdvancedPathNavigate extends GroundPathNavigation
     protected abstract PathResult<PathJobRandomPos> walkToRandomPos(
         final int range,
         final double speed,
-        final net.minecraft.util.Tuple<BlockPos, BlockPos> corners, final boolean preferInside);
+        final com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> corners, final boolean preferInside);
 
     /**
      * Used to find a tree.

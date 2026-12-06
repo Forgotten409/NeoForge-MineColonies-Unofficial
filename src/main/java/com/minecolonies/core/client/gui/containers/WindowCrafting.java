@@ -221,7 +221,7 @@ public class WindowCrafting extends AbstractContainerScreen<ContainerCrafting>
 
     private void reopenWithRequest(@Nullable final IRequest<?> request)
     {
-        minecraft.setScreen(this);
+        minecraft.gui.setScreen(this);
 
         final List<ItemStack> stacks = requestables.getOrDefault(request, new ArrayList<>());
         if (!stacks.isEmpty())

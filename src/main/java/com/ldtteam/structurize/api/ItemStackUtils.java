@@ -354,7 +354,7 @@ public final class ItemStackUtils
         {
             // PORT26: ItemFrame#getFrameItemStack became protected; build the frame item explicitly
             // (glow item frame is the only vanilla subclass).
-            return entity.getType() == EntityType.GLOW_ITEM_FRAME
+            return entity.getType() == net.minecraft.world.entity.EntityTypes.GLOW_ITEM_FRAME
                        ? new ItemStack(Items.GLOW_ITEM_FRAME)
                        : new ItemStack(Items.ITEM_FRAME);
         }

@@ -61,7 +61,7 @@ public class RendererSpear extends EntityRenderer<ThrownTrident, ThrownTridentRe
                 this.model,
                 Unit.INSTANCE,
                 stack,
-                ItemFeatureRenderer.getFoilRenderType(this.model.renderType(this.texture), false),
+                net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint(),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 state.outlineColor,

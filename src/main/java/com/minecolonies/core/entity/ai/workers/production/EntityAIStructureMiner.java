@@ -1004,7 +1004,7 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
 
                 final ResourceKey<LootTable> lootTableId = ResourceKey.create(Registries.LOOT_TABLE, LUCKY_ORE_LOOT_TABLE.withSuffix(String.valueOf(building.getBuildingLevel())));
                 final LootParams lootParams = new Builder((ServerLevel) this.world)
-                                                .withParameter(LootContextParams.ORIGIN, position.getCenter())
+                                                .withParameter(LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(position))
                                                 .withParameter(LootContextParams.THIS_ENTITY, worker)
                                                 .withParameter(LootContextParams.TOOL, worker.getMainHandItem())
                                                 .create(LUCKY_ORE_PARAM_SET);

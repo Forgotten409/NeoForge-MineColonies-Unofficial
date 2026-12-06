@@ -364,7 +364,7 @@ public class StructurePlacer
                     final Optional<Entity> existingEntity = EntityType.create(
                         TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), compound),
                         world,
-                        EntitySpawnReason.LOAD);
+                        new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.LOAD, false));
                     if (existingEntity.isPresent())
                     {
                         final Entity entity = existingEntity.get();

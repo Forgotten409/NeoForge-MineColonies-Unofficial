@@ -11,7 +11,7 @@ import com.minecolonies.core.entity.visitor.VisitorCitizen;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.common.JourneyMapPlugin; // PORT26-JMAP: client.JourneyMapPlugin annotation is deprecated for removal in JM 26.2 — the common one is the 1:1 replacement (apiVersion + defaulted dependencies/require); PluginHelper scans BOTH
-import journeymap.api.v2.client.display.Context;
+import journeymap.api.v2.common.Context; // PORT26.2: Context moved from client.display to common
 import journeymap.api.v2.client.entity.WrappedEntity;
 import journeymap.api.v2.client.event.EntityRadarUpdateEvent;
 import journeymap.api.v2.client.event.MappingEvent;

@@ -14,7 +14,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands.CommandSelection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 
 /**
  * Interface for all commands

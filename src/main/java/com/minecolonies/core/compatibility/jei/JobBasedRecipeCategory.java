@@ -222,13 +222,13 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
                                    @NotNull final IFocusGroup focuses)
     {
         builder.addText(this.description, getWidth(), 44)
-                .setColor(ChatFormatting.BLACK.getColor());
+                .setColor(com.ldtteam.port.compat.ColorCompat.value(ChatFormatting.BLACK));
 
         for (final InfoBlock block : this.infoBlocksCache.getUnchecked(recipe))
         {
             builder.addText(block.text, block.bounds.getWidth(), block.bounds.getHeight())
                     .setPosition(block.bounds.getX(), block.bounds.getY())
-                    .setColor(ChatFormatting.YELLOW.getColor())
+                    .setColor(com.ldtteam.port.compat.ColorCompat.value(ChatFormatting.YELLOW))
                     .setShadow(true);
         }
     }
@@ -263,7 +263,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
             if (line.getContents() instanceof TranslatableContents contents)
             {
                 final String key = contents.getKey() + ".tip";
-                if (I18n.exists(key))
+                if (com.ldtteam.port.compat.I18nCompat.exists(key))
                 {
                     tip = Component.translatableEscape(key, contents.getArgs());
                 }

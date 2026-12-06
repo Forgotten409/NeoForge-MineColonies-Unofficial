@@ -19,7 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -176,7 +176,7 @@ public class BuildingFlorist extends AbstractBuilding
                          .collect(Collectors.toSet());
             case 2:
                 return IColonyManager.getInstance().getCompatibilityManager().getCopyOfPlantables().stream()
-                         .filter(itemStorage -> itemStorage.getItemStack().is(ItemTags.SMALL_FLOWERS))
+                         .filter(itemStorage -> itemStorage.getItemStack().is(com.ldtteam.port.compat.TagsCompat.ITEM_SMALL_FLOWERS))
                          .collect(Collectors.toSet());
             case 3:
             case 4:

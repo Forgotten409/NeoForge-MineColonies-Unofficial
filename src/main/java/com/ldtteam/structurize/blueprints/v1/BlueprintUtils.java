@@ -176,7 +176,7 @@ public final class BlueprintUtils
             final Optional<Entity> entity = EntityType.create(
                 TagValueInput.create(ProblemReporter.DISCARDING, entityLevel.registryAccess(), compound),
                 entityLevel,
-                EntitySpawnReason.LOAD);
+                new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.LOAD, false));
             if (entity.isPresent())
             {
                 final Entity finalEntity = entity.get();

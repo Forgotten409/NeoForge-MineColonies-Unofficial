@@ -21,7 +21,7 @@ import com.minecolonies.core.colony.buildings.views.AbstractBuildingView;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.neoforged.api.distmarker.Dist;
 import org.jetbrains.annotations.NotNull;
 

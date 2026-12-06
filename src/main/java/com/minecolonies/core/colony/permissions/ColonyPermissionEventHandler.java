@@ -556,30 +556,6 @@ public class ColonyPermissionEventHandler
     }
 
     /**
-     * PlayerInteractEvent.EntityInteractSpecific handler.
-     * <p>
-     * Check, if a player right clicked a entity. Deny if: - If the entity is in colony - player has not permission
-     *
-     * @param event PlayerInteractEvent
-     */
-    @SubscribeEvent
-    public void on(final PlayerInteractEvent.EntityInteractSpecific event)
-    {
-        if (isFreeToInteractWith(null, event.getPos()) && !colony.getPermissions().getRank(event.getEntity()).isHostile())
-        {
-            return;
-        }
-
-        // PORT26: EntityType#is(TagKey) removed -> holder check
-        if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(event.getEntity().getType()).is(ModTags.freeToInteractWith))
-        {
-            return;
-        }
-
-        checkEventCancellation(Action.RIGHTCLICK_ENTITY, event.getEntity(), event.getLevel(), event, event.getPos());
-    }
-
-    /**
      * ItemTossEvent handler.
      * <p>
      * Check, if a player tossed a block. Deny if: - If the tossing happens in the colony - player is hostile to colony

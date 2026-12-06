@@ -22,75 +22,93 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/arrow"
+      "resource": "minecraft:item/arrow",
+      "sprite": "minecolonies:block/port_item_arrow"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/beetroot"
+      "resource": "minecraft:item/beetroot",
+      "sprite": "minecolonies:block/port_item_beetroot"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/bread"
+      "resource": "minecraft:item/bread",
+      "sprite": "minecolonies:block/port_item_bread"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/brick"
+      "resource": "minecraft:item/brick",
+      "sprite": "minecolonies:block/port_item_brick"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/bucket"
+      "resource": "minecraft:item/bucket",
+      "sprite": "minecolonies:block/port_item_bucket"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/carrot"
+      "resource": "minecraft:item/carrot",
+      "sprite": "minecolonies:block/port_item_carrot"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/clay_ball"
+      "resource": "minecraft:item/clay_ball",
+      "sprite": "minecolonies:block/port_item_clay_ball"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/diamond_pickaxe"
+      "resource": "minecraft:item/diamond_pickaxe",
+      "sprite": "minecolonies:block/port_item_diamond_pickaxe"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/egg"
+      "resource": "minecraft:item/egg",
+      "sprite": "minecolonies:block/port_item_egg"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/feather"
+      "resource": "minecraft:item/feather",
+      "sprite": "minecolonies:block/port_item_feather"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/iron_pickaxe"
+      "resource": "minecraft:item/iron_pickaxe",
+      "sprite": "minecolonies:block/port_item_iron_pickaxe"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/netherite_pickaxe"
+      "resource": "minecraft:item/netherite_pickaxe",
+      "sprite": "minecolonies:block/port_item_netherite_pickaxe"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/rotten_flesh"
+      "resource": "minecraft:item/rotten_flesh",
+      "sprite": "minecolonies:block/port_item_rotten_flesh"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/salmon"
+      "resource": "minecraft:item/salmon",
+      "sprite": "minecolonies:block/port_item_salmon"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/shears"
+      "resource": "minecraft:item/shears",
+      "sprite": "minecolonies:block/port_item_shears"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/string"
+      "resource": "minecraft:item/string",
+      "sprite": "minecolonies:block/port_item_string"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecraft:item/tropical_fish"
+      "resource": "minecraft:item/tropical_fish",
+      "sprite": "minecolonies:block/port_item_tropical_fish"
     },
     {
       "type": "minecraft:single",
-      "resource": "minecolonies:item/scarecrow"
+      "resource": "minecolonies:item/scarecrow",
+      "sprite": "minecolonies:block/port_item_scarecrow"
     },
     {
       "type": "minecraft:single",

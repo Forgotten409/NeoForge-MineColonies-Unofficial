@@ -113,10 +113,9 @@ public class PathfindingDebugRenderer
 
             // PORT26-compat (Iris & shader packs): routes to the vanilla lines()
             // fallback (pair-adapted normals) when a shader pack is active.
-            final VertexConsumer buffer = WorldRenderMacros.getLinesBuffer(ctx.bufferSource);
-
-            buffer.addVertex(lineMatrix, 0.5f, 0.5f, 0.5f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
-            buffer.addVertex(lineMatrix, pdx / 0.25f, pdy / 0.25f, pdz / 0.25f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
+            // PORT26.2: line from this node's centre to its parent's centre. The pose is scaled by 0.25,
+            // so local coordinates are four times the world offset.
+            ctx.renderLine(0.5f, 0.5f, 0.5f, pdx * 4f, pdy * 4f, pdz * 4f, argbColor, 0.025f);
         }
 
         ctx.poseStack.popPose();
@@ -130,20 +129,12 @@ public class PathfindingDebugRenderer
         final String s2 = String.format("H: %.1f", n.getHeuristic());
         final int i = Math.max(fontrenderer.width(s1), fontrenderer.width(s2)) / 2;
 
+        // PORT26.2: two floating text lines above the node (cost, heuristic), drawn by the submit pipeline.
         ctx.poseStack.pushPose();
-        ctx.poseStack.translate(0.0F, 0.6F, 0.0F);
-
-        ctx.poseStack.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation()); // PORT26: dispatcher#cameraOrientation removed — main camera rotation()
-        ctx.poseStack.scale(0.014F, -0.014F, 0.014F);
-        final Matrix4f mat = ctx.poseStack.last().pose();
-
-        ctx.renderFillRectangle(-i - 1, -5, 0, 2 * i + 2, 17, 0x7f000000);
-
-        ctx.poseStack.translate(0.0F, -5F, -0.1F);
-        fontrenderer.drawInBatch(s1, -fontrenderer.width(s1) / 2.0f, 1, 0xFFFFFFFF, false, mat, ctx.bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
-        ctx.poseStack.translate(0.0F, 8F, -0.1F);
-        fontrenderer.drawInBatch(s2, -fontrenderer.width(s2) / 2.0f, 1, 0xFFFFFFFF, false, mat, ctx.bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
-
+        ctx.poseStack.translate(0.0F, 0.75F, 0.0F);
+        ctx.renderTextAtPose(s1, 0xFFFFFFFF, 0.014F);
+        ctx.poseStack.translate(0.0F, -0.15F, 0.0F);
+        ctx.renderTextAtPose(s2, 0xFFFFFFFF, 0.014F);
         ctx.poseStack.popPose();
     }
 }

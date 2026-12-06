@@ -262,11 +262,11 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
                 return underlined();
 
             default:
-                if (!textFormatting.isColor())
+                if (!com.ldtteam.port.compat.ColorCompat.isColor(textFormatting))
                 {
                     throw new IllegalArgumentException("Unknown non-color textformatting.");
                 }
-                return color(textFormatting.getColor() == null ? defaultColor : textFormatting.getColor());
+                return color(com.ldtteam.port.compat.ColorCompat.value(textFormatting));
         }
     }
 
@@ -279,7 +279,7 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
     public R colorVanillaCode(final char code)
     {
         final ChatFormatting tf = ChatFormatting.getByCode(code);
-        return color(tf == null || tf.getColor() == null ? defaultColor : tf.getColor());
+        return color(tf == null || !com.ldtteam.port.compat.ColorCompat.isColor(tf) ? defaultColor : com.ldtteam.port.compat.ColorCompat.value(tf));
     }
 
     /**
@@ -290,8 +290,8 @@ public abstract class AbstractTextBuilder<P extends AbstractTextElement, R exten
      */
     public R colorName(final String name)
     {
-        final ChatFormatting tf = ChatFormatting.getByName(name);
-        return color(Color.getByName(name, tf == null || tf.getColor() == null ? color : tf.getColor()));
+        final ChatFormatting tf = com.ldtteam.port.compat.ColorCompat.byName(name);
+        return color(Color.getByName(name, tf == null ? color : com.ldtteam.port.compat.ColorCompat.value(tf)));
     }
 
     /**
