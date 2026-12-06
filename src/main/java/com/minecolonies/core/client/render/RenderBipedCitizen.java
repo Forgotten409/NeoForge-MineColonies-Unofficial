@@ -39,6 +39,12 @@ import org.jetbrains.annotations.NotNull;
 public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, CitizenRenderState, CitizenModel>
 {
     private static final double SHADOW_SIZE = 0.5F;
+
+    /**
+     * Size of a child compared to an adult (same value as EntityCitizen#getAgeScale).
+     */
+    private static final float CHILD_SCALE = 0.62F;
+
     public static  boolean isItGhostTime    = false;
 
     /**
@@ -109,6 +115,16 @@ public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, Citiz
 
         state.civilianId = citizen.getCivilianID();
         state.modelTypeId = citizen.getModelType();
+
+        // PORT26 FIX (child size): on 26.x the "young" flag of the old model is gone — babies get a
+        // separate smaller model. The citizen child models are full-size, so the child scale
+        // (EntityCitizen#getAgeScale = 0.62) has to be applied here. The child state is read from the
+        // synced model type as well, because the client-side isBaby() flag is not always set.
+        if (state.scale > 0.99F && (citizen.isBaby() || ModModelTypes.CHILD_ID.equals(state.modelTypeId)))
+        {
+            state.scale *= CHILD_SCALE;
+            state.shadowRadius *= CHILD_SCALE;
+        }
 
         // PORT26: arm poses were set on the model fields in the old render() override.
         state.rightArmPose = RenderUtils.getArmPose(citizen, InteractionHand.MAIN_HAND);
