@@ -92,7 +92,7 @@
   "portassets.screen.manual.towntalk2": "    włóż ich oficjalne jary do tego samego folderu source-jars.",
   "portassets.status.downloading": "Pobieranie %s…",
   "portassets.status.extracting": "Rozpakowywanie %s… %d plików",
-  "portassets.status.converting": "Konwersja do formatów 26.1… %d plików",
+  "portassets.status.converting": "Konwersja do formatów 26.2… %d plików",
   "portassets.status.ready": "%s gotowe.",
   "portassets.screen.explain1": "[Pobierz teraz] pobiera wymienione wyżej pakiety do <katalog-gry>/port-assets/ i aktywuje je od razu — bez restartu gry.",
   "portassets.screen.explain2": "Brak internetu albo pobieranie ciągle pada? [Instalacja ręczna] pokazuje sposób offline. Mały link pod przyciskami uruchamia grę bez grafiki (brak tekstur — bez crasha).",
