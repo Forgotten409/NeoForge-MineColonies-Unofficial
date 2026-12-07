@@ -18,7 +18,7 @@ the community. For the official mod, bugs and feature requests, please use the
 
 ## Status
 
-Current port release: **`1.1.1420-port26.1.2-0.7.6`** (see `gradle.properties`).
+Current port release: **`1.1.1420-port26.1.2-0.7.7`** (see `gradle.properties`).
 
 | Component | Base (1.21.1)                                                        | Port target |
 |---|----------------------------------------------------------------------|---|
@@ -179,6 +179,7 @@ offline with `--bundled-flag`).
 - **[LDT Team](https://ldtteam.com)** and every MineColonies contributor — the entire
   colony simulation, its content and years of work. Please consider
   [supporting them on Patreon](https://www.patreon.com/minecolonies).
+- **libertaMX** — port to Minecraft 26.2
 - Upstream projects: [minecolonies](https://github.com/ldtteam/minecolonies) ·
   [Structurize](https://github.com/ldtteam/Structurize) ·
   [BlockUI](https://github.com/ldtteam/BlockUI) ·
