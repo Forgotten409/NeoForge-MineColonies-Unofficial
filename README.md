@@ -185,7 +185,7 @@ offline with `--bundled-flag`).
   [BlockUI](https://github.com/ldtteam/BlockUI) ·
   [Domum Ornamentum](https://github.com/ldtteam/domum-ornamentum) ·
   [Multi-Piston](https://github.com/Multipiston/Work).
-- The NeoForge team for the 26.1 toolchain.
+- The NeoForge team for the 26.2 toolchain.
 
 Port maintenance: community (see commit history). "MineColonies" name and assets are
 © their respective right holders and used here only for compatibility/attribution purposes.
