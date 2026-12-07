@@ -18,6 +18,11 @@ the community. For the official mod, bugs and feature requests, please use the
 
 ## Status
 
+> **Branch & Support Info:**
+> * **`master` (Minecraft 26.1.2 — Primary):** This is the main, actively maintained version receiving primary testing and updates.
+> * **`26.2` branch (Minecraft 26.2 — Community Port):** A separate port contributed by **libertaMX**. Please note that the **26.2** version may differ slightly from **26.1.2** in stability, mod compatibility, or update pace, as primary development is currently focused on **26.1.2**.
+
+
 Current port release: **`1.1.1420-port26.1.2-0.7.7`** (see `gradle.properties`).
 
 | Component | Base (1.21.1)                                                        | Port target |
