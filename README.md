@@ -178,7 +178,7 @@ offline with `--bundled-flag`).
 
 - **[LDT Team](https://ldtteam.com)** and every MineColonies contributor — the entire
   colony simulation, its content and years of work. Please consider
-- **@libertaMX** — 26.2 port
+- **[libertaMX](https://github.com)** — port to Minecraft 26.2
 [supporting them on Patreon](https://www.patreon.com/minecolonies).
 - Upstream projects: [minecolonies](https://github.com/ldtteam/minecolonies) ·
   [Structurize](https://github.com/ldtteam/Structurize) ·
