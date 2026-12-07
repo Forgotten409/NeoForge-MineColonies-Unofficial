@@ -18,11 +18,11 @@ the community. For the official mod, bugs and feature requests, please use the
 
 ## Status
 
-Current port release: **`1.1.1420-port26.1.2-0.7.6`** (see `gradle.properties`).
+Current port release: **`1.1.1420-port26.2-0.1.0`** (see `gradle.properties`).
 
 | Component | Base (1.21.1)                                                        | Port target |
 |---|----------------------------------------------------------------------|---|
-| MineColonies | `1.1.1420-1.21.1` (ldtteam — latest 1.21.1 release) | MC `26.1.2` |
+| MineColonies | `1.1.1420-1.21.1` (ldtteam — latest 1.21.1 release) | MC `26.2` |
 | Structurize | `1.0.839-1.21.1-snapshot` (pinned)                                   | merged into this mod |
 | BlockUI | `1.0.212-1.21.1-snapshot` (pinned)                                   | merged into this mod |
 | Domum Ornamentum | `1.0.237-snapshot` (pinned)                                          | merged into this mod |
@@ -178,7 +178,8 @@ offline with `--bundled-flag`).
 
 - **[LDT Team](https://ldtteam.com)** and every MineColonies contributor — the entire
   colony simulation, its content and years of work. Please consider
-  [supporting them on Patreon](https://www.patreon.com/minecolonies).
+- **@libertaMX** — 26.2 port
+[supporting them on Patreon](https://www.patreon.com/minecolonies).
 - Upstream projects: [minecolonies](https://github.com/ldtteam/minecolonies) ·
   [Structurize](https://github.com/ldtteam/Structurize) ·
   [BlockUI](https://github.com/ldtteam/BlockUI) ·
