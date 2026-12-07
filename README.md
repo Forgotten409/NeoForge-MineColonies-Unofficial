@@ -18,6 +18,10 @@ the community. For the official mod, bugs and feature requests, please use the
 
 ## Status
 
+> **⚠️ Support & Version Note:**
+> This `26.2` branch is a community port for **Minecraft 26.2** (contributed by **libertaMX**). Please note that it may differ from the main **Minecraft 26.1.2** version (`master` branch) in stability, optional mod compatibility, or update pace, as primary maintenance and testing are currently focused on **26.1.2**.
+
+
 Current port release: **`1.1.1420-port26.2-0.1.0`** (see `gradle.properties`).
 
 | Component | Base (1.21.1)                                                        | Port target |
