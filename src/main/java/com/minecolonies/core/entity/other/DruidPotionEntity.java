@@ -108,9 +108,9 @@ public class DruidPotionEntity extends AbstractThrownPotion
                                 final MobEffect effect = effectinstance.getEffect().value();
                                 if (entitySelectionPredicate == null || entitySelectionPredicate.test(livingentity, effect))
                                 {
-                                    if (effect.isInstantenous())
+                                    if (effect.isInstantaneous())
                                     {
-                                        effect.applyInstantenousEffect(level, this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
+                                        effect.applyInstantaneousEffect(level, this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
                                     }
                                     else
                                     {

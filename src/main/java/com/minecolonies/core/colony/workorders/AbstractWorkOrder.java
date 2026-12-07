@@ -564,7 +564,7 @@ public abstract class AbstractWorkOrder implements IBuilderWorkOrder
         {
             this.blueprint = blueprint;
             changed = true;
-            final net.minecraft.util.Tuple<BlockPos, BlockPos> corners
+            final com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> corners
                 = ColonyUtils.calculateCorners(location,
                 world,
                 blueprint,

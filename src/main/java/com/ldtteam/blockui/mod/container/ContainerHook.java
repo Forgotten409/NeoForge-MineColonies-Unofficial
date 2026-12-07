@@ -72,7 +72,7 @@ public class ContainerHook
             final Container container = worldBlockEntity instanceof Container c ? c :
                 // PORT26 (verified by compile): IntegratedServer#getSingleplayerProfile still
                 // exists in NeoForge 26.1 and GameProfile#id is the uuid accessor
-                (worldBlockEntity.getType() == BlockEntityType.ENDER_CHEST ? integratedServer.getPlayerList()
+                (worldBlockEntity.getType() == net.minecraft.world.level.block.entity.BlockEntityTypes.ENDER_CHEST ? integratedServer.getPlayerList()
                     .getPlayer(integratedServer.getSingleplayerProfile().id())
                     .getEnderChestInventory() : null);
 

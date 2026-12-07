@@ -648,7 +648,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
      */
     public boolean walkToTree(final BlockPos workAt)
     {
-        if (workFrom == null || world.getBlockState(workFrom.above()).is(BlockTags.SAPLINGS) || world.getBlockState(workFrom).is(BlockTags.SAPLINGS))
+        if (workFrom == null || world.getBlockState(workFrom.above()).is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS) || world.getBlockState(workFrom).is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS))
         {
             workFrom = getWorkingPosition(workAt);
         }
@@ -802,9 +802,9 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
      */
     private boolean isOnSapling()
     {
-        return world.getBlockState(worker.blockPosition()).is(BlockTags.SAPLINGS)
-                 || world.getBlockState(worker.blockPosition().above()).is(BlockTags.SAPLINGS)
-                 || world.getBlockState(worker.blockPosition().below()).is(BlockTags.SAPLINGS);
+        return world.getBlockState(worker.blockPosition()).is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS)
+                 || world.getBlockState(worker.blockPosition().above()).is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS)
+                 || world.getBlockState(worker.blockPosition().below()).is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS);
     }
 
     /**
@@ -817,7 +817,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
     {
         final BlockState worldState = world.getBlockState(location);
         final Block worldBlock = worldState.getBlock();
-        if (!(worldBlock instanceof AirBlock) && !(worldState.is(BlockTags.SAPLINGS)) && !worldState.canBeReplaced())
+        if (!(worldBlock instanceof AirBlock) && !(worldState.is(com.ldtteam.port.compat.TagsCompat.BLOCK_SAPLINGS)) && !worldState.canBeReplaced())
         {
             return true;
         }

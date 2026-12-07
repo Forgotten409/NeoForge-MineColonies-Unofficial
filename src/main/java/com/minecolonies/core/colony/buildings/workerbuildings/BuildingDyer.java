@@ -160,7 +160,7 @@ public class BuildingDyer extends AbstractBuilding
         {
             IRecipeStorage recipe = super.getFirstRecipe(stackPredicate);
 
-            if(recipe == null && stackPredicate.test(new ItemStack(Items.WHITE_WOOL)))
+            if(recipe == null && stackPredicate.test(new ItemStack(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))))
             {
                 final HashMap<ItemStorage, Integer> inventoryCounts = new HashMap<>();
 
@@ -200,14 +200,14 @@ public class BuildingDyer extends AbstractBuilding
                 return false;
             }
 
-            return recipe.getPrimaryOutput().getItem() == Items.WHITE_WOOL;
+            return recipe.getPrimaryOutput().getItem() == Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE);
         }
 
         @Override
         public IRecipeStorage getFirstFulfillableRecipe(final Predicate<ItemStack> stackPredicate, final int count, final boolean considerReservation)
         {
             IRecipeStorage recipe = super.getFirstFulfillableRecipe(stackPredicate, count, considerReservation);
-            if (recipe == null && stackPredicate.test(new ItemStack(Items.WHITE_WOOL)))
+            if (recipe == null && stackPredicate.test(new ItemStack(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))))
             {
                 final Set<IItemHandler> handlers = new HashSet<>();
                 for (final ICitizenData workerEntity : building.getAllAssignedCitizen())
@@ -241,7 +241,7 @@ public class BuildingDyer extends AbstractBuilding
             {
                 // PORT26: Registry#getTagOrEmpty returns Iterable<Holder<Item>> (no .stream()) — wrap via StreamSupport.
                 woolItems = StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.WOOL).spliterator(), false)
-                  .filter(item -> !item.value().equals(Items.WHITE_WOOL))
+                  .filter(item -> !item.value().equals(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)))
                   .map(i -> new ItemStorage(new ItemStack(i.value()))).collect(Collectors.toList());
             }
             return woolItems;
@@ -255,8 +255,8 @@ public class BuildingDyer extends AbstractBuilding
         private IToken<?> getTokenForWool(ItemStorage wool)
         {
             final IRecipeStorage tempRecipe = RecipeStorage.builder()
-                    .withInputs(ImmutableList.of(wool, new ItemStorage(new ItemStack(Items.WHITE_DYE))))
-                    .withPrimaryOutput(new ItemStack(Items.WHITE_WOOL))
+                    .withInputs(ImmutableList.of(wool, new ItemStorage(new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE)))))
+                    .withPrimaryOutput(new ItemStack(Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)))
                     .build();
 
             return IColonyManager.getInstance().getRecipeManager().checkOrAddRecipe(tempRecipe);

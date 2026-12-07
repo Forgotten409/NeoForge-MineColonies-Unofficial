@@ -23,7 +23,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.item.Items;
 

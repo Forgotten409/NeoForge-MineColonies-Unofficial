@@ -21,7 +21,7 @@ public class CommandKillSheep implements IMCOPCommand
     {
         entitiesKilled = 0;
 
-        context.getSource().getLevel().getEntities(EntityType.SHEEP, entity -> true).forEach(entity ->
+        context.getSource().getLevel().getEntities(net.minecraft.world.entity.EntityTypes.SHEEP, entity -> true).forEach(entity ->
         {
             entity.remove(Entity.RemovalReason.KILLED);
             entitiesKilled++;

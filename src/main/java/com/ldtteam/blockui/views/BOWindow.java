@@ -158,7 +158,7 @@ public class BOWindow extends View
      */
     public void open()
     {
-        mc.submit(() -> mc.setScreen(screen));
+        mc.submit(() -> mc.gui.setScreen(screen));
     }
 
     /**
@@ -169,7 +169,7 @@ public class BOWindow extends View
         // PORT26 (verified against 26.1.2 dump): layered GUI screens
         // (pushGuiLayer/popGuiLayer) were removed with the screen stack rework — falls
         // back to a regular screen replacement.
-        mc.submit(() -> mc.setScreen(screen));
+        mc.submit(() -> mc.gui.setScreen(screen));
     }
 
     /**
@@ -251,9 +251,9 @@ public class BOWindow extends View
         // only clear the screen if this window's screen is still the active one
         // (popGuiLayer semantics approximation).
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == screen)
+        if (mc.gui.screen() == screen)
         {
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
         }
     }
 
@@ -321,7 +321,7 @@ public class BOWindow extends View
         OVERSIZED((mcWindow, window) -> {
             final double fs = FULLSCREEN.calcRenderScale(mcWindow, window);
             final int userScale = window.mc.options.guiScale().get();
-            return fs < 1.0d ? fs : Math.min(Math.floor(fs), userScale == 0 ? Double.MAX_VALUE : userScale);
+            return Math.min(fs, 1.0d); // gui-unit space: already multiplied by the MC GUI scale
         }),
         /**
          * integer upscaling up to mc gui scale, downscaling down to 320*240 px according to size of the gui viewport, max gui resolution is unlimited
@@ -329,7 +329,7 @@ public class BOWindow extends View
         OVERSIZED_VANILLA((mcWindow, window) -> {
             final double fs_vanilla = FULLSCREEN_VANILLA.calcRenderScale(mcWindow, window);
             final int userScale = window.mc.options.guiScale().get();
-            return fs_vanilla < 1.0d ? fs_vanilla : Math.min(Math.floor(fs_vanilla), userScale == 0 ? Double.MAX_VALUE : userScale);
+            return Math.min(fs_vanilla, 1.0d); // gui-unit space: already multiplied by the MC GUI scale
         });
 
         private final ToDoubleBiFunction<Window, BOWindow> renderScaleCalculator;

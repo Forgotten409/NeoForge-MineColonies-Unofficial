@@ -202,7 +202,8 @@ final class PortAssetConverter
      * Tag entries to REMOVE: the referenced vanilla registry tag does not exist on 26.1.2
      * and an unresolvable entry makes the whole tag fail to load.
      */
-    private static final List<String> TAG_ENTRY_REMOVALS = List.of("#minecraft:trim_templates");
+    // PORT26.2: #minecraft:concrete_powder no longer exists (colour variants became a ColorCollection)
+    private static final List<String> TAG_ENTRY_REMOVALS = List.of("#minecraft:trim_templates", "#minecraft:concrete_powder");
 
     /**
      * Port-authored tag ADDITIONS (path relative to {@code data/minecolonies/} → entries
@@ -287,6 +288,11 @@ final class PortAssetConverter
             }
         }
 
+        // PORT26.2: every item needs an item-model definition (assets/<ns>/items/<id>.json);
+        // the 1.21.1 pack only ships models. Generate one per item model, and one per
+        // top-level block model (block items) when no item model exists for that name.
+        final int itemDefinitions = generateItemDefinitions(assetsDir);
+
         // equipment (armor-layer) textures: 1.21.1 file layout → 26.1.2 equipment asset
         // layout (byte-identical copy from the user's own jar — port26-6 ARR externalization;
         // the publish jar's equipment/*.json reference the NEW paths)
@@ -305,6 +311,18 @@ final class PortAssetConverter
                 Files.createDirectories(target.getParent());
                 Files.copy(old, target, StandardCopyOption.REPLACE_EXISTING);
                 equipmentTextures++;
+
+                // PORT26.2 FIX (child shows a solid red cube on the head): babies render the
+                // "humanoid_baby" layer of the equipment asset (santa hat, pirate...). The equipment
+                // JSONs declare that layer, so the same bytes must exist under humanoid_baby/ —
+                // otherwise the missing texture is drawn, tinted with the dye colour, as a solid cube.
+                if (entry.getValue().contains("/humanoid/"))
+                {
+                    final Path babyTarget = assetsDir.resolve(
+                      entry.getValue().replace("/humanoid/", "/humanoid_baby/").replace('/', storeDir.getFileSystem().getSeparator().charAt(0)));
+                    Files.createDirectories(babyTarget.getParent());
+                    Files.copy(old, babyTarget, StandardCopyOption.REPLACE_EXISTING);
+                }
             }
             catch (final IOException e)
             {
@@ -376,7 +394,7 @@ final class PortAssetConverter
         if (convertedFiles.length > 0)
         {
             convertedFiles[0] += modelFiles + dataFiles + deletedWrappers + deletedObsoleteData + overrides
-                + equipmentTextures + (soundEntries > 0 ? 1 : 0);
+                + equipmentTextures + itemDefinitions + (soundEntries > 0 ? 1 : 0);
         }
         MineColonies.LOGGER.info("port-assets: conversion applied — {} model file(s), {} data file(s), {} rack wrapper(s) deleted, "
             + "{} obsolete data file(s) deleted, {} override file(s), {} equipment texture(s) renamed, {} sounds.json entr(y|ies) merged",
@@ -429,6 +447,15 @@ final class PortAssetConverter
 
         // 1) texture renames + cube_all "all" alias (recurses into composite children)
         changed |= convertTextures(root);
+        if (rel.startsWith("models/block/"))
+        {
+            final boolean spriteChanged = convertBlockItemSprites(root);
+            changed |= spriteChanged;
+            if (raw.contains("item/") && rel.contains("blockhut"))
+            {
+                MineColonies.LOGGER.info("port-assets: DIAG {} spriteRewritten={} textures={}", rel, spriteChanged, root.get("textures"));
+            }
+        }
 
         // 2) deprecated display contexts (thirdperson / firstperson)
         changed |= stripDeprecatedDisplay(root);
@@ -535,6 +562,70 @@ final class PortAssetConverter
                     {
                         changed |= convertTextures(childEntry.getValue().getAsJsonObject());
                     }
+                }
+            }
+        }
+        return changed;
+    }
+
+    private static final java.util.Set<String> ITEM_SPRITES_IN_BLOCKS = java.util.Set.of(
+        "arrow", "beetroot", "bread", "brick", "bucket", "carrot", "clay_ball", "diamond_pickaxe", "egg",
+        "feather", "iron_pickaxe", "netherite_pickaxe", "rotten_flesh", "salmon", "shears", "string", "tropical_fish");
+
+    /**
+     * 26.2 rejects block models using non-blocks-atlas sprites; point item/* references to
+     * renamed copies registered in the blocks atlas (assets/minecraft/atlases/blocks.json).
+     */
+    private static boolean convertBlockItemSprites(final JsonObject model)
+    {
+        boolean changed = false;
+        final JsonElement texturesEl = model.get("textures");
+        if (texturesEl != null && texturesEl.isJsonObject())
+        {
+            final JsonObject textures = texturesEl.getAsJsonObject();
+            for (final var entry : toMap(textures).entrySet())
+            {
+                final String v = entry.getValue();
+                final int colon = v.indexOf(':');
+                final String ns = colon >= 0 ? v.substring(0, colon) : "minecraft";
+                final String path = colon >= 0 ? v.substring(colon + 1) : v;
+                String target = null;
+                if (path.startsWith("item/"))
+                {
+                    final String name = path.substring(5);
+                    if (ns.equals("minecraft") && ITEM_SPRITES_IN_BLOCKS.contains(name))
+                    {
+                        target = "minecolonies:block/port_item_" + name;
+                    }
+                    else if (ns.equals("minecolonies") && name.equals("scarecrow"))
+                    {
+                        target = "minecolonies:block/port_item_scarecrow";
+                    }
+                }
+                if (target != null)
+                {
+                    textures.addProperty(entry.getKey(), target);
+                    changed = true;
+                }
+            }
+        }
+        // generic recursion: composite children (array OR map), nested models, anything
+        for (final var e : new java.util.ArrayList<>(model.entrySet()))
+        {
+            if (e.getKey().equals("textures"))
+            {
+                continue;
+            }
+            final JsonElement v = e.getValue();
+            if (v.isJsonObject())
+            {
+                changed |= convertBlockItemSprites(v.getAsJsonObject());
+            }
+            else if (v.isJsonArray())
+            {
+                for (final JsonElement c : v.getAsJsonArray())
+                {
+                    if (c.isJsonObject()) changed |= convertBlockItemSprites(c.getAsJsonObject());
                 }
             }
         }
@@ -714,6 +805,9 @@ final class PortAssetConverter
                 }
             }
         }
+
+        // PORT26.2: entity predicates became a map of sub-predicates ("type" -> "entity_type", ...)
+        changed |= convertEntityPredicates(parsed);
 
         // exact-value renames everywhere — object OR array root (itemnbtmatching!):
         // fire_resistant → damage_resistant, hide_additional_tooltip → tooltip_display,
@@ -1093,6 +1187,156 @@ final class PortAssetConverter
             }
         }
         return element;
+    }
+
+
+    /**
+     * PORT26.2: {@code EntityPredicate} is now a map keyed by sub-predicate type id. The old
+     * {@code {"type": "#ns:tag"}} becomes {@code {"entity_type": "#ns:tag"}} and the old
+     * {@code type_specific} object becomes a {@code type_specific/<kind>} entry. Applied to the
+     * {@code predicate} of {@code minecraft:entity_properties} conditions and to the
+     * {@code entity}/{@code source_entity}/{@code direct_entity}/{@code attacker}-style objects.
+     *
+     * @param element any JSON subtree.
+     * @return true when something was rewritten.
+     */
+    private static boolean convertEntityPredicates(final JsonElement element)
+    {
+        boolean changed = false;
+        if (element.isJsonObject())
+        {
+            final JsonObject obj = element.getAsJsonObject();
+            if (obj.has("condition") && obj.get("condition").isJsonPrimitive()
+                  && "minecraft:entity_properties".equals(obj.get("condition").getAsString())
+                  && obj.has("predicate") && obj.get("predicate").isJsonObject())
+            {
+                changed |= rewriteEntityPredicate(obj.getAsJsonObject("predicate"));
+            }
+            for (final String key : List.of("source_entity", "direct_entity", "attacker", "victim", "entity_predicate"))
+            {
+                if (obj.has(key) && obj.get(key).isJsonObject())
+                {
+                    changed |= rewriteEntityPredicate(obj.getAsJsonObject(key));
+                }
+            }
+            for (final var entry : List.copyOf(obj.entrySet()))
+            {
+                changed |= convertEntityPredicates(entry.getValue());
+            }
+        }
+        else if (element.isJsonArray())
+        {
+            for (final JsonElement child : element.getAsJsonArray())
+            {
+                changed |= convertEntityPredicates(child);
+            }
+        }
+        return changed;
+    }
+
+    private static boolean rewriteEntityPredicate(final JsonObject predicate)
+    {
+        boolean changed = false;
+        if (predicate.has("type") && !predicate.has("entity_type"))
+        {
+            final JsonElement type = predicate.remove("type");
+            // keep entity_type first so the map reads naturally
+            final JsonObject copy = new JsonObject();
+            copy.add("entity_type", type);
+            for (final var entry : List.copyOf(predicate.entrySet()))
+            {
+                copy.add(entry.getKey(), entry.getValue());
+                predicate.remove(entry.getKey());
+            }
+            for (final var entry : List.copyOf(copy.entrySet()))
+            {
+                predicate.add(entry.getKey(), entry.getValue());
+            }
+            changed = true;
+        }
+        if (predicate.has("type_specific") && predicate.get("type_specific").isJsonObject())
+        {
+            final JsonObject specific = predicate.getAsJsonObject("type_specific");
+            if (specific.has("type") && specific.get("type").isJsonPrimitive())
+            {
+                String kind = specific.get("type").getAsString();
+                kind = kind.startsWith("minecraft:") ? kind.substring("minecraft:".length()) : kind;
+                specific.remove("type");
+                predicate.remove("type_specific");
+                predicate.add("type_specific/" + kind, specific);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+
+    /**
+     * PORT26.2: creates {@code items/<name>.json} definitions for the models of the downloaded
+     * pack ({@code {"model":{"type":"minecraft:model","model":"minecolonies:item/<name>"}}}).
+     * Existing definitions are never overwritten.
+     *
+     * @param assetsDir {@code assets/minecolonies} of the store.
+     * @return number of definitions written.
+     */
+    private static int generateItemDefinitions(final Path assetsDir)
+    {
+        int written = 0;
+        final Path itemModels = assetsDir.resolve("models").resolve("item");
+        final Path blockModels = assetsDir.resolve("models").resolve("block");
+        final Path itemsDir = assetsDir.resolve("items");
+        try
+        {
+            if (Files.isDirectory(itemModels))
+            {
+                try (final var stream = Files.walk(itemModels))
+                {
+                    for (final Path file : stream.filter(Files::isRegularFile).filter(PortAssetConverter::isJsonFile).toList())
+                    {
+                        final String rel = itemModels.relativize(file).toString().replace('\\', '/');
+                        final String name = rel.substring(0, rel.length() - ".json".length());
+                        written += writeItemDefinition(itemsDir, name, "minecolonies:item/" + name);
+                    }
+                }
+            }
+            if (Files.isDirectory(blockModels))
+            {
+                try (final var stream = Files.list(blockModels))
+                {
+                    for (final Path file : stream.filter(Files::isRegularFile).filter(PortAssetConverter::isJsonFile).toList())
+                    {
+                        final String fileName = file.getFileName().toString();
+                        final String name = fileName.substring(0, fileName.length() - ".json".length());
+                        if (!Files.exists(itemModels.resolve(fileName)))
+                        {
+                            written += writeItemDefinition(itemsDir, name, "minecolonies:block/" + name);
+                        }
+                    }
+                }
+            }
+        }
+        catch (final IOException e)
+        {
+            MineColonies.LOGGER.warn("port-assets: could not generate item definitions: {}", e.toString());
+        }
+        return written;
+    }
+
+    private static int writeItemDefinition(final Path itemsDir, final String name, final String model) throws IOException
+    {
+        final Path target = itemsDir.resolve(name + ".json");
+        if (Files.exists(target))
+        {
+            return 0;
+        }
+        Files.createDirectories(target.getParent());
+        final JsonObject inner = new JsonObject();
+        inner.addProperty("type", "minecraft:model");
+        inner.addProperty("model", model);
+        final JsonObject root = new JsonObject();
+        root.add("model", inner);
+        Files.writeString(target, GSON.toJson(root), StandardCharsets.UTF_8);
+        return 1;
     }
 
     // ------------------------------------------------------------------ shared helpers

@@ -1,6 +1,6 @@
 package com.minecolonies.core.compatibility.journeymap;
 
-import journeymap.api.v2.client.option.*; // PORT26-JMAP (rev2): MUST stay on client.option.* — see note below
+import journeymap.api.v2.common.option.*; // PORT26.2: the API for 26.2 no longer has client.option, only common.option
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;

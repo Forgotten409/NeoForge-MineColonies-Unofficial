@@ -465,7 +465,7 @@ public class WindowScan extends AbstractWindowSkeleton
             // LEASH_KNOT, while not directly serializable, still serializes as part of the mob
             // and drops a lead, so we should alert builders that it exists in the scan
             if (!entities.containsKey(entity.getName().getString())
-                && (entity.getType().canSerialize() || entity.getType().equals(EntityType.LEASH_KNOT))
+                && (entity.getType().canSerialize() || entity.getType().equals(net.minecraft.world.entity.EntityTypes.LEASH_KNOT))
                 && (filter.isEmpty() || (entity.getName().getString().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
                 || (entity.toString().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))))))
             {
@@ -603,15 +603,15 @@ public class WindowScan extends AbstractWindowSkeleton
                 // PORT26: EntityType#create(Level) now requires an EntitySpawnReason — LOAD is
                 // the non-spawning reason used for purely synthetic display entities.
                 ItemStack entityIcon = entity.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD).getPickResult();
-                if (entity == EntityType.GLOW_ITEM_FRAME)
+                if (entity == net.minecraft.world.entity.EntityTypes.GLOW_ITEM_FRAME)
                 {
                     entityIcon = new ItemStack(Items.GLOW_ITEM_FRAME);
                 }
-                else if (entity == EntityType.ITEM_FRAME)
+                else if (entity == net.minecraft.world.entity.EntityTypes.ITEM_FRAME)
                 {
                     entityIcon = new ItemStack(Items.ITEM_FRAME);
                 }
-                else if (entity == EntityType.MINECART)
+                else if (entity == net.minecraft.world.entity.EntityTypes.MINECART)
                 {
                     entityIcon = new ItemStack(Items.MINECART);
                 }

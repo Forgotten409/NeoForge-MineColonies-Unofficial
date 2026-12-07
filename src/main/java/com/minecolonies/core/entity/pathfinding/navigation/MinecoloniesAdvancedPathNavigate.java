@@ -227,7 +227,7 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
     protected PathResult<PathJobRandomPos> walkToRandomPos(
         final int range,
         final double speedFactor,
-        final net.minecraft.util.Tuple<BlockPos, BlockPos> corners)
+        final com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> corners)
     {
         return walkToRandomPos(range, speedFactor, corners, false);
     }
@@ -236,7 +236,7 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
     protected PathResult<PathJobRandomPos> walkToRandomPos(
         final int range,
         final double speedFactor,
-        final net.minecraft.util.Tuple<BlockPos, BlockPos> corners, final boolean preferInside)
+        final com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> corners, final boolean preferInside)
     {
         @NotNull final BlockPos start = PathfindingUtils.prepareStart(ourEntity);
 

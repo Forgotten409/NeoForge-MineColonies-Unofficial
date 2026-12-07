@@ -182,7 +182,7 @@ public class ChangeStorage
             final Optional<Entity> entity = EntityType.create(
                 TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), data),
                 world,
-                EntitySpawnReason.LOAD);
+                new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.LOAD, false));
             if (entity.isPresent())
             {
                 world.addFreshEntity(entity.get());

@@ -30,15 +30,15 @@ public record FacingFixer(Predicate<BlockState> test, EnumProperty<Direction> pr
 {
     public static final List<FacingFixer> MIRROR_FIXERS = new ArrayList<>();
 
-    public static final FacingFixer GLAZED_TERRACOTA_SPECIAL = mirrorFixer(bs -> bs.getBlock() == Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA ||
-            bs.getBlock() == Blocks.PINK_GLAZED_TERRACOTTA ||
-            bs.getBlock() == Blocks.BLUE_GLAZED_TERRACOTTA ||
-            bs.getBlock() == Blocks.CYAN_GLAZED_TERRACOTTA,
+    public static final FacingFixer GLAZED_TERRACOTA_SPECIAL = mirrorFixer(bs -> bs.getBlock() == Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY) ||
+            bs.getBlock() == Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.PINK) ||
+            bs.getBlock() == Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLUE) ||
+            bs.getBlock() == Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.CYAN),
         GlazedTerracottaBlock.FACING,
         FacingMapping.SOUTH_EAST_AND_NORTH_WEST);
 
     public static final FacingFixer GLAZED_TERRACOTA_MAJORITY = mirrorFixer(bs -> bs.getBlock() instanceof GlazedTerracottaBlock &&
-            bs.getBlock() != Blocks.MAGENTA_GLAZED_TERRACOTTA,
+            bs.getBlock() != Blocks.GLAZED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.MAGENTA),
         GlazedTerracottaBlock.FACING,
         FacingMapping.NORTH_EAST_AND_SOUTH_WEST);
 

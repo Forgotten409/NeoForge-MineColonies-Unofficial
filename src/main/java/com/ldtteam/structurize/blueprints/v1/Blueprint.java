@@ -815,7 +815,7 @@ public class Blueprint implements IFakeLevelBlockGetter
         final Optional<Entity> loadedEntity = EntityType.create(
             TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), entityInfo),
             world,
-            EntitySpawnReason.LOAD);
+            new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.LOAD, false));
         if (loadedEntity.isPresent())
         {
             final Entity finalEntity = loadedEntity.get();

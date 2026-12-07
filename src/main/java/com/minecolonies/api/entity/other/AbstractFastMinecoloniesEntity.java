@@ -258,12 +258,12 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
     }
 
     @Override
-    public void knockback(double power, double xRatio, double zRatio)
+    public void knockback(double power, double xRatio, double zRatio, net.minecraft.world.damagesource.DamageSource source, float damage, boolean flag)
     {
         if (level().getGameTime() - lastKnockBack > 20 * 3)
         {
             lastKnockBack = level().getGameTime();
-            super.knockback(power, xRatio, zRatio);
+            super.knockback(power, xRatio, zRatio, source, damage, flag);
         }
     }
 

@@ -186,7 +186,7 @@ public class ClientStructurePackLoader
     {
         if (Minecraft.getInstance().level != null && loadingState == ClientLoadingState.FINISHED_LOADING)
         {
-            if (Minecraft.getInstance().isSingleplayer())
+            if (Minecraft.getInstance().hasSingleplayerServer())
             {
                 loadingState = ClientLoadingState.FINISHED_SYNCING;
                 StructurePacks.setFinishedLoading();

@@ -22,7 +22,7 @@ public class CommandKillChicken implements IMCOPCommand
     {
         entitiesKilled = 0;
 
-        context.getSource().getLevel().getEntities(EntityType.CHICKEN, entity -> true).forEach(entity ->
+        context.getSource().getLevel().getEntities(net.minecraft.world.entity.EntityTypes.CHICKEN, entity -> true).forEach(entity ->
         {
             entity.remove(Entity.RemovalReason.DISCARDED);
             entitiesKilled++;

@@ -78,7 +78,7 @@ public class ItemBuildTool extends AbstractItemStructurize
 
     private static void openBuildToolWindow(final BlockPos pos, final int groundstyle, final HolderLookup.Provider provider)
     {
-        if (Minecraft.getInstance().screen != null)
+        if (Minecraft.getInstance().gui.screen() != null)
         {
             return;
         }

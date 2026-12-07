@@ -20,7 +20,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 public class ClientLifecycleSubscriber
@@ -87,25 +86,6 @@ public class ClientLifecycleSubscriber
     public static void registerKeys(final RegisterKeyMappingsEvent event)
     {
         ModKeyMappings.register(event);
-    }
-
-    @SubscribeEvent
-    public static void registerGlobablRenderBuffers(final RegisterRenderBuffersEvent event)
-    {
-        WorldRenderMacros.RenderTypes.registerBuffer(event);
-        BlueprintRenderer.BlueprintRenderTypes.registerBuffer(event);
-    }
-
-    /**
-     * PORT26: custom render pipelines must be registered on the mod bus before first use —
-     * the line/box pipelines from WorldRenderMacros and the blueprint ghost pipeline from
-     * the blueprint renderer.
-     */
-    @SubscribeEvent
-    public static void registerRenderPipelines(final RegisterRenderPipelinesEvent event)
-    {
-        WorldRenderMacros.RenderTypes.registerPipelines(event);
-        BlueprintRenderer.BlueprintRenderTypes.registerPipelines(event);
     }
 
     // PORT26: the 1.21.1 registerClientExtensions handler was dropped —

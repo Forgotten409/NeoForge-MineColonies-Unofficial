@@ -131,7 +131,7 @@ public class TagSubstitutionRenderer implements BlockEntityRenderer<com.ldtteam.
             capturedBlockEntity.setLevel(level);
 
             return Minecraft.getInstance().getBlockEntityRenderDispatcher()
-              .tryExtractRenderState(capturedBlockEntity, partialTicks, null);
+              .tryExtractRenderState(capturedBlockEntity, partialTicks, null, false);
         }
         catch (final Exception e)
         {

@@ -257,7 +257,7 @@ public final class WorkerUtil
                         final CompoundTag teData = te.getTileEntityData();
                         final Identifier teId = teData == null ? null : Identifier.tryParse(teData.getStringOr("id", ""));
                         final BlockEntityType<?> teType = teId == null ? null : BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(teId);
-                        if (teType == BlockEntityType.SIGN || teType == BlockEntityType.HANGING_SIGN)
+                        if (teType == net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN || teType == net.minecraft.world.level.block.entity.BlockEntityTypes.HANGING_SIGN)
                         {
                             if (BlockEntity.loadStatic(te.getPos(), te.getState(), te.getTileEntityData(), level.registryAccess()) instanceof SignBlockEntity sign)
                             {

@@ -21,7 +21,7 @@ public class CommandKillPig implements IMCOPCommand
     {
         entitiesKilled = 0;
 
-        context.getSource().getLevel().getEntities(EntityType.PIG, entity -> true).forEach(entity ->
+        context.getSource().getLevel().getEntities(net.minecraft.world.entity.EntityTypes.PIG, entity -> true).forEach(entity ->
         {
             entity.remove(Entity.RemovalReason.DISCARDED);
             entitiesKilled++;

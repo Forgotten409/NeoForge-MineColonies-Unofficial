@@ -69,10 +69,7 @@ public class BOScreen extends Screen
         // of a full-screen gradient. The 1.21.1 BOScreen never rendered the vanilla background
         // either (the super.renderBackground call was commented out — blockui windows draw
         // their own lightbox), so skip it and only keep the deferred subtitles extraction.
-        if (minecraft != null)
-        {
-            minecraft.gui.extractDeferredSubtitles();
-        }
+        // PORT26.2: Gui#extractDeferredSubtitles no longer exists; subtitles are handled by the Hud.
     }
 
     @Override
@@ -91,7 +88,7 @@ public class BOScreen extends Screen
         mcScale = minecraft.getWindow().getGuiScale();
         renderScale = window.getRenderType().calcRenderScale(minecraft.getWindow(), window);
 
-        if (window.hasLightbox() && minecraft.screen == this)
+        if (window.hasLightbox() && minecraft.gui.screen() == this)
         {
             gui.fillGradient(0, 0, framebufferWidth, framebufferHeight, -1072689136, -804253680);
         }
@@ -114,7 +111,7 @@ public class BOScreen extends Screen
         {
             window.draw(target, calcRelativeX(mx), calcRelativeY(my));
 
-            if (minecraft.screen == this)
+            if (minecraft.gui.screen() == this)
             {
                 int debugX = (int) (-x / renderScale) + 3;
                 if (Pane.debugging)

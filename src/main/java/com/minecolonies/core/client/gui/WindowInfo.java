@@ -41,7 +41,7 @@ public class WindowInfo extends AbstractWindowSkeleton
 
         for (int i = 0;; i++)
         {
-            if (!I18n.exists(translationPrefix + i))
+            if (!com.ldtteam.port.compat.I18nCompat.exists(translationPrefix + i))
             {
                 break;
             }

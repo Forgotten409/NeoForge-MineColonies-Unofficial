@@ -79,7 +79,7 @@ public class ItemScrollGuardHelp extends AbstractItemScroll
         if (world.getRandom().nextInt(10) == 0 || colony.getWorld() != world)
         {
             // Fail
-            final Llama entity = EntityType.LLAMA.create(world, EntitySpawnReason.SPAWN_ITEM_USE); // PORT26: create(Level, EntitySpawnReason)
+            final Llama entity = net.minecraft.world.entity.EntityTypes.LLAMA.create(world, EntitySpawnReason.SPAWN_ITEM_USE); // PORT26: create(Level, EntitySpawnReason)
             entity.setPos(player.getX(), player.getY(), player.getZ());
             world.addFreshEntity(entity);
 

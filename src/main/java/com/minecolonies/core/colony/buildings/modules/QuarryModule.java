@@ -16,7 +16,7 @@ import com.minecolonies.core.util.BuildingUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -179,7 +179,7 @@ public class QuarryModule extends AbstractAssignedCitizenModule implements IAssi
     }
 
     @Override
-    public net.minecraft.util.Tuple<BlockPos, BlockPos> getAdditionalCorners()
+    public com.ldtteam.port.compat.Tuple<BlockPos, BlockPos> getAdditionalCorners()
     {
         return new Tuple<>(new BlockPos(0, this.height, 0), new BlockPos(0, 0, 0));
     }

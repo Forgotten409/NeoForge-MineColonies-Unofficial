@@ -45,7 +45,7 @@ public class SpearSpecialRenderer implements NoDataSpecialModelRenderer
       final int outlineColor)
     {
         submitNodeCollector.submitModelPart(
-          this.model.root(), poseStack, this.model.renderType(TEXTURE), lightCoords, overlayCoords, null, false, hasFoil, -1, null, outlineColor
+          this.model.root(), poseStack, this.model.renderType(TEXTURE), lightCoords, overlayCoords, null, -1, null, outlineColor
         );
     }
 

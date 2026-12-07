@@ -11,7 +11,7 @@ import com.minecolonies.core.util.GsonHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.Tuple;
+import com.ldtteam.port.compat.Tuple;
 import net.minecraft.util.profiling.ProfilerFiller;
 import com.minecolonies.api.research.SizedIngredientFlatCodec;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
