@@ -141,6 +141,18 @@ public final class AssetProvisioner
     /** Shared HTTP client (follows CDN redirects, sane timeouts). */
     private static volatile HttpClient httpClient;
 
+    /**
+     * PORT26 (0.7.8): wait schedule between store-swap attempts, in milliseconds. On Windows
+     * the atomic directory rename fails with {@link java.nio.file.AccessDeniedException}
+     * while ANY file inside the freshly extracted temp store still has an open handle — in
+     * the wild that is the antivirus (Defender et al.), a cloud-sync client or the search
+     * indexer still scanning the new files. NOT a permissions problem: the failing pack
+     * differs per run and "run as administrator" does not help (verified against a player's
+     * two logs). This ~24 s budget outlasts every scan window observed so far; after the
+     * last attempt the swap falls back to a file-by-file copy (see {@link #swapIntoPlace}).
+     */
+    private static final long[] SWAP_RETRY_DELAYS_MS = {250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000};
+
     private AssetProvisioner()
     {
         // static helper only
@@ -244,12 +256,19 @@ public final class AssetProvisioner
     /**
      * Provision every missing namespace (sequential, one status line at a time).
      *
+     * <p>PORT26 (0.7.8): a pack that fails no longer abandons the remaining downloads —
+     * every pack is attempted and the errors are combined, so the next run (or [Retry])
+     * only has to redo what actually failed. Leftover {@code *.tmp-*} folders of crashed
+     * runs are swept first.</p>
+     *
      * @param listener progress sink (worker thread).
-     * @return null on full success, otherwise a description of the first failure.
+     * @return null on full success, otherwise a combined description of every failure.
      */
     @Nullable
     public static String provisionMissing(final ProgressListener listener)
     {
+        deleteStaleTempFolders();
+        final List<String> errors = new ArrayList<>();
         for (final AssetNamespace namespace : PortAssets.NAMESPACES)
         {
             if (isHandledAtRuntime(namespace) || isProvisioned(namespace))
@@ -259,10 +278,10 @@ public final class AssetProvisioner
             final String error = provision(namespace, listener);
             if (error != null)
             {
-                return error;
+                errors.add(error);
             }
         }
-        return null;
+        return errors.isEmpty() ? null : String.join(" | ", errors);
     }
 
     /**
@@ -339,25 +358,26 @@ public final class AssetProvisioner
                 Files.writeString(tempDir.resolve(PortAssetPaths.MARKER_FILE),
                     GSON.toJson(marker), StandardCharsets.UTF_8);
 
-                // swap (repair semantics: an older/broken store is replaced wholesale)
-                if (Files.exists(storeDir))
-                {
-                    deleteRecursively(storeDir);
-                }
-                try
-                {
-                    Files.move(tempDir, storeDir, StandardCopyOption.ATOMIC_MOVE);
-                }
-                catch (final AtomicMoveNotSupportedException e)
-                {
-                    Files.move(tempDir, storeDir);
-                }
+                // swap (repair semantics: an older/broken store is replaced wholesale); retried
+                // with a copy fallback because Windows briefly locks freshly extracted files
+                // (antivirus scan) — see swapIntoPlace
+                swapIntoPlace(tempDir, storeDir, namespace.displayName());
             }
             finally
             {
                 if (Files.exists(tempDir))
                 {
-                    deleteRecursively(tempDir);
+                    try
+                    {
+                        deleteRecursively(tempDir);
+                    }
+                    catch (final IOException e)
+                    {
+                        // PORT26 (0.7.8): never mask the provisioning error with cleanup noise —
+                        // an undeletable leftover is swept by the next run (deleteStaleTempFolders)
+                        MineColonies.LOGGER.warn("port-assets: could not clean up '{}': {}",
+                            tempDir.getFileName(), e.toString());
+                    }
                 }
             }
             listener.accept(PortAssetText.format("portassets.status.ready", namespace.displayName()));
@@ -367,6 +387,187 @@ public final class AssetProvisioner
         {
             MineColonies.LOGGER.warn("port-assets: provisioning '{}' failed", namespace.modId(), t);
             return namespace.displayName() + ": " + friendlyError(t);
+        }
+    }
+
+    /**
+     * Moves the freshly built temp store over the destination folder — PORT26 (0.7.8) hardening.
+     *
+     * <p>The swap is a single atomic rename of a directory. On Windows that rename fails with
+     * {@link java.nio.file.AccessDeniedException} while any file INSIDE the directory has an
+     * open handle — with a freshly extracted store that is, in the wild, the antivirus
+     * (Defender/Avast/…), a cloud-sync client or the search indexer still scanning one of the
+     * new files. The failure is transient and not a permissions problem (the failing pack
+     * differs per run and running the launcher as administrator does not change it — verified
+     * against a player's two logs). Three escalating defenses:</p>
+     * <ol>
+     *   <li>retry the rename on a growing backoff — outlasts the scan window;</li>
+     *   <li>nudge {@link System#gc()} twice mid-sequence — releases a collectable zip/file
+     *       handle should one still be held by garbage from the conversion step;</li>
+     *   <li>fall back to a per-file copy into the destination — a copy needs no directory
+     *       rename at all, so one stubborn file is retried per file instead of poisoning the
+     *       whole swap.</li>
+     * </ol>
+     *
+     * @param tempDir     the fully extracted + converted temp store (source of the move).
+     * @param storeDir    the destination folder inside {@code port-assets/}.
+     * @param displayName the namespace display name (log lines).
+     * @throws IOException when even the copy fallback could not complete the swap.
+     */
+    private static void swapIntoPlace(final Path tempDir, final Path storeDir, final String displayName) throws IOException
+    {
+        final int totalAttempts = SWAP_RETRY_DELAYS_MS.length + 1;
+        IOException lastFailure = null;
+        for (int attempt = 1; attempt <= totalAttempts; attempt++)
+        {
+            // repair semantics: replace an older/broken store wholesale
+            if (Files.exists(storeDir))
+            {
+                try
+                {
+                    deleteRecursively(storeDir);
+                }
+                catch (final IOException e)
+                {
+                    lastFailure = e; // destination busy too — fall through, the move retries below
+                }
+            }
+            try
+            {
+                try
+                {
+                    Files.move(tempDir, storeDir, StandardCopyOption.ATOMIC_MOVE);
+                    return;
+                }
+                catch (final AtomicMoveNotSupportedException e)
+                {
+                    Files.move(tempDir, storeDir);
+                    return;
+                }
+            }
+            catch (final IOException e)
+            {
+                lastFailure = e;
+                if (attempt == totalAttempts)
+                {
+                    break;
+                }
+                MineColonies.LOGGER.warn("port-assets: could not move '{}' into place (attempt {}/{}): {} — retrying in {} ms",
+                    displayName, attempt, totalAttempts, e.toString(), SWAP_RETRY_DELAYS_MS[attempt - 1]);
+                if (attempt == 3 || attempt == 7)
+                {
+                    // an uncollected zip/file handle is the other classic Windows lock — give
+                    // the GC a chance to finalize one before the next attempt
+                    System.gc();
+                }
+                if (sleepInterrupted(SWAP_RETRY_DELAYS_MS[attempt - 1]))
+                {
+                    // cancelled (screen closed / game shutting down) — bail out promptly,
+                    // wrapped so friendlyError() reports the dedicated "interrupted" wording
+                    throw new IOException(new InterruptedException(
+                        "cancelled while waiting to move '" + displayName + "' into place"));
+                }
+            }
+        }
+        MineColonies.LOGGER.warn("port-assets: '{}' still could not be moved after {} attempts — "
+            + "copying it into place file-by-file instead", displayName, totalAttempts);
+        final IOException copyFailure = copyTreeRetrying(tempDir, storeDir, displayName);
+        if (copyFailure != null)
+        {
+            if (lastFailure != null)
+            {
+                copyFailure.addSuppressed(lastFailure);
+            }
+            throw copyFailure;
+        }
+    }
+
+    /**
+     * Last-resort swap (PORT26 0.7.8): copies the temp store into the destination tree
+     * file-by-file, retrying individual files on the same Windows access-denied race. Empty
+     * sub-directories are preserved. Returns the first unrecovered failure, or null on a
+     * fully copied tree (the temp dir is then removed by the caller's cleanup).
+     *
+     * @param from        the temp store (left in place for the caller to clean up).
+     * @param to          the destination folder.
+     * @param displayName the namespace display name (log lines).
+     * @return null on success, otherwise the failure that aborted the copy.
+     */
+    @Nullable
+    private static IOException copyTreeRetrying(final Path from, final Path to, final String displayName)
+    {
+        try (final var walk = Files.walk(from))
+        {
+            final List<Path> entries = walk.sorted().toList();
+            for (final Path entry : entries)
+            {
+                final Path target = to.resolve(from.relativize(entry).toString());
+                if (Files.isDirectory(entry))
+                {
+                    try
+                    {
+                        Files.createDirectories(target);
+                    }
+                    catch (final IOException e)
+                    {
+                        return e;
+                    }
+                    continue;
+                }
+                IOException failure = null;
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    try
+                    {
+                        Files.copy(entry, target, StandardCopyOption.REPLACE_EXISTING);
+                        failure = null;
+                        break;
+                    }
+                    catch (final IOException e)
+                    {
+                        failure = e;
+                    }
+                    if (attempt < 3 && sleepInterrupted(500L * attempt))
+                    {
+                        return new IOException(new InterruptedException(
+                            "cancelled while copying '" + displayName + "' into place"));
+                    }
+                }
+                if (failure != null)
+                {
+                    MineColonies.LOGGER.warn("port-assets: copying '{}' of '{}' kept failing: {}",
+                        from.relativize(entry), displayName, failure.toString());
+                    return failure;
+                }
+            }
+        }
+        catch (final IOException e)
+        {
+            return e;
+        }
+        return null;
+    }
+
+    /**
+     * Backoff sleep for the swap retry loop — restores the interrupt flag instead of
+     * throwing so that ONLY an interrupt that actually arrived during our own wait (as
+     * opposed to a stale flag leaked onto the reused pool thread by a cancelled download)
+     * cancels the swap.
+     *
+     * @param millis how long to wait.
+     * @return true when the sleep was interrupted (cancel), false on a completed wait.
+     */
+    private static boolean sleepInterrupted(final long millis)
+    {
+        try
+        {
+            Thread.sleep(millis);
+            return false;
+        }
+        catch (final InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
+            return true;
         }
     }
 
@@ -391,6 +592,12 @@ public final class AssetProvisioner
             if (c instanceof InterruptedException)
             {
                 return PortAssetText.format("portassets.error.interrupted");
+            }
+            if (c instanceof java.nio.file.AccessDeniedException)
+            {
+                // PORT26 (0.7.8): Windows file-lock race (antivirus/sync/indexer) — the retry
+                // loop already outlasted it twice, so tell the player this is retriable
+                return PortAssetText.format("portassets.error.locked");
             }
             if (c instanceof java.net.http.HttpTimeoutException
                   || c instanceof java.net.ConnectException
@@ -1271,6 +1478,49 @@ public final class AssetProvisioner
             {
                 Files.deleteIfExists(path);
             }
+        }
+    }
+
+    /**
+     * Deletes leftover {@code *.tmp-<n>} / {@code *.nested-<n>} entries of crashed
+     * provisioning runs (killed game mid-swap) — PORT26 (0.7.8). Safe because a provisioning
+     * run is a single worker thread and the notice screen's RUNNING guard prevents
+     * overlapping runs: anything matching the temp naming pattern at the START of a run
+     * can only be garbage from an earlier, dead one. Best-effort — a still-locked leftover
+     * is left for the next run.
+     */
+    private static void deleteStaleTempFolders()
+    {
+        final Path root = PortAssetPaths.root();
+        if (!Files.isDirectory(root))
+        {
+            return;
+        }
+        try (final var stream = Files.list(root))
+        {
+            for (final Path candidate : stream.toList())
+            {
+                final String name = candidate.getFileName().toString();
+                if (!name.matches(".*\\.tmp-\\d+") && !name.matches(".*\\.nested-\\d+"))
+                {
+                    continue;
+                }
+                try
+                {
+                    deleteRecursively(candidate);
+                    MineColonies.LOGGER.info("port-assets: cleaned up leftover temp entry '{}'", name);
+                }
+                catch (final IOException e)
+                {
+                    MineColonies.LOGGER.warn("port-assets: could not clean up leftover temp entry '{}': {}",
+                        name, e.toString());
+                }
+            }
+        }
+        catch (final IOException e)
+        {
+            MineColonies.LOGGER.warn("port-assets: could not scan {} for leftover temp entries: {}",
+                root, e.toString());
         }
     }
 

@@ -89,5 +89,6 @@
     "portassets.error.offline": "No internet connection or the network failed — check your connection and press Retry.",
     "portassets.error.stall": "The connection dropped mid-download (no data for 30 s) — press Retry.",
     "portassets.error.http": "The download server answered: %s — try again later, or use [Manual install].",
-    "portassets.error.interrupted": "The download was interrupted."
+    "portassets.error.interrupted": "The download was interrupted.",
+    "portassets.error.locked": "Windows (usually the antivirus or a sync/indexing tool) briefly locked the asset files while they were being written. Press Retry — this is not a broken installation."
 }

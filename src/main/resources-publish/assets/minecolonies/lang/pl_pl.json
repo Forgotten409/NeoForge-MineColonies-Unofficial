@@ -113,5 +113,6 @@
   "portassets.error.offline": "Brak internetu lub błąd sieci — sprawdź połączenie i kliknij Ponów.",
   "portassets.error.stall": "Połączenie zerwało się w trakcie pobierania (brak danych przez 30 s) — kliknij Ponów.",
   "portassets.error.http": "Serwer pobrań odpowiedział: %s — spróbuj później albo użyj [Instalacji ręcznej].",
-  "portassets.error.interrupted": "Pobieranie zostało przerwane."
+  "portassets.error.interrupted": "Pobieranie zostało przerwane.",
+  "portassets.error.locked": "Windows (zwykle antywirus albo narzędzie synchronizacji/indeksowania) na chwilę zablokował zapisywane pliki. Kliknij Ponów — instalacja nie jest uszkodzona."
 }
