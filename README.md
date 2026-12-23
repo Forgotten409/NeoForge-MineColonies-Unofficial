@@ -18,11 +18,15 @@ the community. For the official mod, bugs and feature requests, please use the
 
 ## Status
 
-Current port release: **`1.1.1420-port26.1.2-0.7.6`** (see `gradle.properties`).
+> **⚠️ Support & Version Note:**
+> This `26.2` branch is a community port for **Minecraft 26.2** (contributed by **libertaMX**). Please note that it may differ from the main **Minecraft 26.1.2** version (`master` branch) in stability, optional mod compatibility, or update pace, as primary maintenance and testing are currently focused on **26.1.2**.
+
+
+Current port release: **`1.1.1420-port26.2-0.1.0`** (see `gradle.properties`).
 
 | Component | Base (1.21.1)                                                        | Port target |
 |---|----------------------------------------------------------------------|---|
-| MineColonies | `1.1.1420-1.21.1` (ldtteam — latest 1.21.1 release) | MC `26.1.2` |
+| MineColonies | `1.1.1420-1.21.1` (ldtteam — latest 1.21.1 release) | MC `26.2` |
 | Structurize | `1.0.839-1.21.1-snapshot` (pinned)                                   | merged into this mod |
 | BlockUI | `1.0.212-1.21.1-snapshot` (pinned)                                   | merged into this mod |
 | Domum Ornamentum | `1.0.237-snapshot` (pinned)                                          | merged into this mod |
@@ -178,13 +182,14 @@ offline with `--bundled-flag`).
 
 - **[LDT Team](https://ldtteam.com)** and every MineColonies contributor — the entire
   colony simulation, its content and years of work. Please consider
-  [supporting them on Patreon](https://www.patreon.com/minecolonies).
+[supporting them on Patreon](https://www.patreon.com/minecolonies).
+- **libertaMX** — port to Minecraft 26.2
 - Upstream projects: [minecolonies](https://github.com/ldtteam/minecolonies) ·
   [Structurize](https://github.com/ldtteam/Structurize) ·
   [BlockUI](https://github.com/ldtteam/BlockUI) ·
   [Domum Ornamentum](https://github.com/ldtteam/domum-ornamentum) ·
   [Multi-Piston](https://github.com/Multipiston/Work).
-- The NeoForge team for the 26.1 toolchain.
+- The NeoForge team for the 26.2 toolchain.
 
 Port maintenance: community (see commit history). "MineColonies" name and assets are
 © their respective right holders and used here only for compatibility/attribution purposes.

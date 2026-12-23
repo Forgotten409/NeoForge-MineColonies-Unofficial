@@ -68,7 +68,7 @@
     "portassets.screen.manual.towntalk2": "    put their official jars into the same source-jars folder as well.",
     "portassets.status.downloading": "Downloading %s…",
     "portassets.status.extracting": "Extracting %s… %d file(s)",
-    "portassets.status.converting": "Converting to the 26.1 formats… %d file(s)",
+    "portassets.status.converting": "Converting to the 26.2 formats… %d file(s)",
     "portassets.status.ready": "%s ready.",
     "portassets.screen.explain1": "[Download now] downloads the packs listed above into <game-dir>/port-assets/ and activates them immediately — no restart needed.",
     "portassets.screen.explain2": "No internet, or downloads keep failing? [Manual install] shows the offline way. The small link below the buttons starts the game without the art (missing textures — no crash).",
