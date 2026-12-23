@@ -50,13 +50,18 @@ public interface ITownHallView extends IBuildingView
                 MapEntry::mapData,
                 MapEntry::new);
 
-        private static CompoundTag writeMapData(final RegistryFriendlyByteBuf buf, final MapItemSavedData data)
+        private static void writeMapData(final RegistryFriendlyByteBuf buf, final MapItemSavedData data)
         {
             final var ops = buf.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
-            return MapItemSavedData.CODEC.encodeStart(ops, data)
-                     .result()
-                     .map(t -> (CompoundTag) t)
-                     .orElseGet(CompoundTag::new);
+            final CompoundTag tag = MapItemSavedData.CODEC.encodeStart(ops, data)
+                                      .result()
+                                      .map(t -> (CompoundTag) t)
+                                      .orElseGet(CompoundTag::new);
+            // PORT26 FIX (town hall / hut block: "Ce bloc manque à sa construction initiale"): the previous
+            // version built the tag but never wrote it to the buffer (the encoder lambda result is discarded),
+            // so the client read past the end of the packet ("fieldSize is too long"), the whole town hall view
+            // failed to decode and the hut block had no building view on the client.
+            buf.writeNbt(tag);
         }
 
         private static MapItemSavedData readMapData(final RegistryFriendlyByteBuf buf)
